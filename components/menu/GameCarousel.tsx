@@ -41,6 +41,9 @@ const SLIDES: Slide[] = [
 
 const SLIDE_KEY = "showdown:menu-slide";
 
+/** Holding an arrow key: one game this often (ms), slow enough for each to settle into view. */
+const HOLD_STEP_MS = 380;
+
 /** How the side games sit: pushed out most of a card's width, smaller and dimmed (darkened, not see-through, so the background stays behind them). */
 const PEEK = { x: 92, scale: 0.8, brightness: 0.35 };
 
@@ -87,13 +90,17 @@ export function GameCarousel() {
 
   const go = useCallback((step: number) => setIndex((i) => (i + step + SLIDES.length) % SLIDES.length), []);
 
+  // A held arrow key moves through the games at a steady pace, not at the keyboard's repeat rate.
+  const lastKeyStep = useRef(0);
   useEffect(() => {
     if (dialog) return;
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, [role=tablist]")) return;
-      if (e.key === "ArrowLeft") go(-1);
-      if (e.key === "ArrowRight") go(1);
+      if (e.target instanceof Element && e.target.closest("input, textarea, [role=tablist]")) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const now = performance.now();
+      if (e.repeat && now - lastKeyStep.current < HOLD_STEP_MS) return;
+      lastKeyStep.current = now;
+      go(e.key === "ArrowLeft" ? -1 : 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -104,7 +111,7 @@ export function GameCarousel() {
     else if (offset.x > 80 || velocity.x > 500) go(-1);
   };
 
-  const arrow = "grid size-14 shrink-0 place-items-center rounded-full bg-smoke-raised text-bone ring-1 ring-leather-lit transition hover:bg-leather hover:ring-brass sm:size-16";
+  const arrow = "grid size-11 shrink-0 sm:size-12 place-items-center rounded-full bg-smoke-raised text-bone ring-1 ring-leather-lit transition hover:bg-leather hover:ring-brass";
 
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden px-4 pt-6 pb-4 sm:px-8">
@@ -146,18 +153,12 @@ export function GameCarousel() {
               </motion.div>
             );
           })}
-
-          <button onClick={() => go(-1)} aria-label="Previous game" className={clsx(arrow, "absolute top-1/2 left-0 z-20 hidden -translate-x-1/2 -translate-y-1/2 md:grid")}>
-            <ChevronLeft className="size-8" />
-          </button>
-          <button onClick={() => go(1)} aria-label="Next game" className={clsx(arrow, "absolute top-1/2 right-0 z-20 hidden translate-x-1/2 -translate-y-1/2 md:grid")}>
-            <ChevronRight className="size-8" />
-          </button>
         </section>
       </div>
 
-      <nav aria-label="Choose a game" className="relative mt-4 flex items-center justify-center gap-2 sm:mt-6">
-        <button onClick={() => go(-1)} aria-label="Previous game" className={clsx(arrow, "size-12 md:hidden")}>
+      {/* Previous / next flank the dots, so every way to move between games sits together under the cards. Dots are narrower on a phone so all ten fit. */}
+      <nav aria-label="Choose a game" className="relative mt-4 flex items-center justify-center sm:mt-6 sm:gap-2">
+        <button onClick={() => go(-1)} aria-label="Previous game" className={clsx(arrow, "mr-1 sm:mr-3")}>
           <ChevronLeft className="size-6" />
         </button>
         {SLIDES.map((s, i) => (
@@ -166,12 +167,12 @@ export function GameCarousel() {
             onClick={() => setIndex(i)}
             aria-label={GAMES[s.id].title}
             aria-current={i === index}
-            className="grid min-h-11 min-w-11 place-items-center"
+            className="grid min-h-11 min-w-6 place-items-center sm:min-w-11"
           >
-            <span className={clsx("block h-2.5 rounded-full transition-all", i === index ? "w-9 bg-brass" : "w-2.5 bg-bone/40 hover:bg-bone/70")} />
+            <span className={clsx("block h-2.5 rounded-full transition-all", i === index ? "w-5 bg-brass sm:w-9" : "w-2.5 bg-bone/40 hover:bg-bone/70")} />
           </button>
         ))}
-        <button onClick={() => go(1)} aria-label="Next game" className={clsx(arrow, "size-12 md:hidden")}>
+        <button onClick={() => go(1)} aria-label="Next game" className={clsx(arrow, "ml-1 sm:ml-3")}>
           <ChevronRight className="size-6" />
         </button>
       </nav>
