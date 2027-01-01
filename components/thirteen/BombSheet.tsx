@@ -78,7 +78,7 @@ export function BombSheetDrawer({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
         initial={{ x: 40 }}
         animate={{ x: 0 }}
-        className="flex h-full w-full max-w-md flex-col bg-smoke-raised p-5 shadow-2xl ring-1 ring-leather-lit"
+        className="flex h-full w-full max-w-md flex-col bg-smoke-raised p-5 max-md:pb-20 shadow-2xl ring-1 ring-leather-lit"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id="bombs-title" className="font-display text-3xl font-extrabold text-bone">

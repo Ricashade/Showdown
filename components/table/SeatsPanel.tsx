@@ -89,7 +89,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
                 <span className="min-w-0 flex-1 truncate px-1.5 text-base text-bone">
                   {p.name}
                   {viewerId === p.id && <span className="ml-1.5 text-sm text-brass-lit">you</span>}
-                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]} bot</span>}
+                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}<span className="max-md:sr-only"> bot</span></span>}
                 </span>
               )}
               {!online && <span className="text-sm text-bone">Reconnecting…</span>}
@@ -121,7 +121,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
                 <span className="min-w-0 flex-1 truncate text-base text-bone">
                   {p.name}
                   {viewerId === p.id && <span className="ml-1.5 text-sm text-brass-lit">you</span>}
-                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]} bot</span>}
+                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}<span className="max-md:sr-only"> bot</span></span>}
                 </span>
                 <Crowns count={options.crowns?.[p.id]} />
                 {options.tables?.onMove && (
@@ -294,7 +294,7 @@ function Tables({ tables: t, moving, onMoving }: { tables: TablesOption; moving:
           <span className="flex min-w-0 items-center gap-2">
             <ArrowLeftRight className="size-4 shrink-0 text-brass-lit" aria-hidden />
             <span className="truncate">
-              Moving <span className="font-bold">{moving.name}</span> · pick a table
+              Moving <span className="font-bold">{moving.name}</span><span className="max-md:sr-only"> · pick a table</span>
             </span>
           </span>
           <button onClick={() => onMoving(null)} className="min-h-9 shrink-0 rounded-full px-3 font-bold text-bone hover:bg-black/25">

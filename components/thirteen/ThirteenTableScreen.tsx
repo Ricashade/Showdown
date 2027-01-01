@@ -157,7 +157,7 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Thirteen
 
   return (
     <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {name(view.winnerId!)} {name(view.winnerId!) === "You" ? "win" : "wins"}
         </h2>
@@ -175,11 +175,11 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Thirteen
         {actions ?? (
           <div className="mt-7 flex flex-wrap gap-3">
             {canPlayAgain && (
-              <button ref={ref} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
+              <button ref={ref} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
                 Play again
               </button>
             )}
-            <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone">
+            <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone">
               Main menu
             </RoomLink>
           </div>

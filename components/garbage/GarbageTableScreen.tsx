@@ -200,7 +200,7 @@ function RoundOver({ view, canDeal, waitingText, onNext, onClose }: { view: Garb
                   {p.name}
                   {r.revealClearIds.includes(p.id) && <span className="ml-1.5 text-sm font-normal text-brass-lit">on the reveal</span>}
                 </span>
-                <span className="text-sm text-parchment tabular-nums">
+                <span className="shrink-0 text-sm text-parchment tabular-nums">
                   {r.nextTargets[p.id]} {r.nextTargets[p.id] === 1 ? "slot" : "slots"} next
                   {won && <span className="ml-1.5 font-bold text-brass-lit">−1</span>}
                 </span>
@@ -236,7 +236,7 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
 
   return (
     <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {winner ? says(winner.name, "wins", "win") : "Game over"}
         </h2>
@@ -256,11 +256,11 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
             {!canPlayAgain && <p className="mt-6 text-base text-bone">Waiting for {hostName} to start a new game.</p>}
             <div className="mt-7 flex flex-wrap gap-3">
               {canPlayAgain && (
-                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
+                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
                   Play again
                 </button>
               )}
-              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone">
+              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone">
                 Main menu
               </RoomLink>
             </div>

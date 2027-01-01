@@ -89,7 +89,7 @@ export function HandRankingsButton({ myCards }: { myCards: Card[] | null }) {
             initial={{ x: 40 }}
             animate={{ x: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 36 }}
-            className="flex h-full w-full max-w-sm flex-col overflow-y-auto bg-smoke-raised p-5 shadow-2xl ring-1 ring-leather-lit sm:p-6"
+            className="flex h-full w-full max-w-sm flex-col overflow-y-auto bg-smoke-raised p-5 max-md:pb-20 shadow-2xl ring-1 ring-leather-lit sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 id="rankings-title" className="font-display text-3xl font-extrabold text-bone">

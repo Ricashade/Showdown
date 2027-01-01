@@ -6,7 +6,7 @@ import { Eye, X } from "lucide-react";
 import { WatchingContext } from "@/components/table/watching";
 
 /** How far down the screen a table's header runs; copies are cropped below it. */
-const HEADER_CROP = 64;
+const headerCrop = (w: number) => (w < 768 ? 52 : 64);
 /** The mini view's width, sized to sit in the margin beside every game's table. */
 const MINI_WIDTH = 128;
 /** Narrower than this, the margin can't hold a mini view: a small tab stands in for it. */
@@ -29,12 +29,12 @@ function Scaled({ width, children }: { width: number; children: React.ReactNode 
   const { w, h } = useViewport();
   const scale = width / w;
   return (
-    <div className="relative overflow-hidden" style={{ width, height: (h - HEADER_CROP) * scale }}>
+    <div className="relative overflow-hidden" style={{ width, height: (h - headerCrop(w)) * scale }}>
       <div
         inert
         aria-hidden
         className="pointer-events-none absolute top-0 left-0 origin-top-left bg-smoke"
-        style={{ width: w, height: h, transform: `scale(${scale}) translateY(${-HEADER_CROP}px)` }}
+        style={{ width: w, height: h, transform: `scale(${scale}) translateY(${-headerCrop(w)}px)` }}
       >
         <WatchingContext.Provider value>{children}</WatchingContext.Provider>
       </div>
@@ -105,7 +105,7 @@ function WatchOverlay({ table, onClose }: { table: OtherTable; onClose: () => vo
   const closeRef = useRef<HTMLButtonElement>(null);
   const { w, h } = useViewport();
   // As large as fits under the title bar, keeping the window's shape.
-  const width = Math.min(w * 0.9, ((h - 120) * w) / (h - HEADER_CROP));
+  const width = Math.min(w * 0.9, ((h - 120) * w) / (h - headerCrop(w)));
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
