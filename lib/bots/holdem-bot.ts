@@ -131,6 +131,65 @@ export function estimateHoldemEquity(
   return total / iterations;
 }
 
+/** What an opponent's betting says about their cards. */
+interface RangeRead {
+  /** Starting hands below this score are unlikely (they'd have folded before the flop). */
+  minScore: number;
+  /** They've put money in on this board: how often that's still a bluff (1 = no read). */
+  bluffs: number;
+}
+
+/** Like `estimateHoldemEquity`, but the others hold the kind of cards their bets suggest. */
+function equityAgainst(o: HoldemObservation, read: RangeRead, iterations: number, rng: () => number): number {
+  const knownIds = new Set([...o.myHoleCards, ...o.communityCards].map((c) => c.id));
+  const unseen = createDeck(false).filter((c) => !knownIds.has(c.id));
+  const board = o.communityCards;
+  const boardHas = madeCategory(board);
+  let total = 0;
+  for (let n = 0; n < iterations; n++) {
+    const deck = unseen.slice();
+    let left = deck.length;
+    const draw = () => {
+      const i = Math.floor(rng() * left);
+      const c = deck[i];
+      deck[i] = deck[--left];
+      return c;
+    };
+    const theirs: Card[][] = [];
+    for (let p = 0; p < o.numActiveOpponents; p++) {
+      let hand = [draw(), draw()];
+      // Deal again (a few times at most) until the cards fit the way they've played.
+      for (let tries = 0; tries < 6; tries++) {
+        const loose = startingHandScore(hand) < read.minScore && rng() > 0.15;
+        // Only the bettor has shown strength; with several still in, that's the first seat here.
+        const weak = p === 0 && read.bluffs < 1 && board.length >= 3 && madeCategory([...hand, ...board]) <= boardHas && !hasDraw(hand, board) && rng() > read.bluffs;
+        if (!loose && !weak) break;
+        deck[left++] = hand[0];
+        deck[left++] = hand[1];
+        hand = [draw(), draw()];
+      }
+      theirs.push(hand);
+    }
+    const full = board.slice();
+    while (full.length < 5) full.push(draw());
+    const mine = handScore([...o.myHoleCards, ...full]);
+    let best = true;
+    let ties = 1;
+    for (const hand of theirs) {
+      const score = handScore([...hand, ...full]);
+      if (score > mine) best = false;
+      else if (score === mine) ties++;
+    }
+    if (best) total += 1 / ties;
+  }
+  return total / iterations;
+}
+
+const hasDraw = (hole: Card[], board: Card[]) => {
+  const d = drawsFor(hole, board);
+  return board.length < 5 && (d.flush || d.straight);
+};
+
 /** Made-hand category with these cards: 0 = high card … 8 = straight flush. */
 const madeCategory = (cards: Card[]) => Math.floor(handScore(cards) / 15 ** 5);
 
@@ -156,18 +215,6 @@ function drawsFor(hole: Card[], board: Card[]): Draws {
     if (open && hole.some((c) => c.kind === "standard" && c.rank >= low && c.rank <= low + 3)) straight = true;
   }
   return { flush, straight };
-}
-
-/** Four of a suit or a pair on the board: hands that beat a pair are easy to have. */
-function dangerousBoard(board: Card[]): boolean {
-  const std = board.filter((c): c is StandardCard => c.kind === "standard");
-  const suits = new Map<string, number>();
-  const ranks = new Map<number, number>();
-  for (const c of std) {
-    suits.set(c.suit, (suits.get(c.suit) ?? 0) + 1);
-    ranks.set(c.rank, (ranks.get(c.rank) ?? 0) + 1);
-  }
-  return [...suits.values()].some((n) => n >= 4) || [...ranks.values()].some((n) => n >= 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -222,13 +269,15 @@ function mediumBot(o: HoldemObservation, rng: () => number): HoldemAction {
   if (o.street === "preflop") {
     const score = startingHandScore(o.myHoleCards);
     const raised = o.currentBet > o.bigBlind;
+    // One on one, waiting for good cards just gives the blinds away.
+    const ease = o.numActiveOpponents === 1 ? 3 : 0;
     if (!raised) {
-      if (score >= 10) return raiseTo(o, o.bigBlind * 3);
-      if (score >= 7) return checkOrCall(o);
+      if (score >= 10 - ease) return raiseTo(o, o.bigBlind * 3);
+      if (score >= 7 - ease) return checkOrCall(o);
       return fold(o);
     }
     if (score >= 12) return raiseTo(o, o.currentBet * 3);
-    if (score >= 9 && o.toCall <= (o.myChips + o.myBet) * 0.15) return checkOrCall(o);
+    if (score >= 9 - ease && o.toCall <= (o.myChips + o.myBet) * 0.15) return checkOrCall(o);
     return fold(o);
   }
   const equity = estimateHoldemEquity(o.myHoleCards, o.communityCards, o.numActiveOpponents, 150, rng);
@@ -243,51 +292,89 @@ function mediumBot(o: HoldemObservation, rng: () => number): HoldemAction {
   return fold(o);
 }
 
-/** Position-aware ranges, odds with implied odds, value bets, semi-bluffs, and respect. */
-function hardBot(o: HoldemObservation, rng: () => number): HoldemAction {
-  const stackBBs = (o.myChips + o.myBet) / o.bigBlind;
-  if (o.street === "preflop") {
-    const score = startingHandScore(o.myHoleCards);
-    const openAt: Record<Position, number> = { early: 10, middle: 8, late: 6, blind: 7 };
-    const raised = o.currentBet > o.bigBlind;
-    // Heads-up, almost every hand is worth playing from the button.
-    const headsUp = o.numActiveOpponents === 1;
-    if (headsUp) openAt.blind = 5;
-    if (stackBBs <= 10) return score >= 8 ? { type: "ALL_IN", playerId: o.myId } : fold(o); // Short stack: push or fold.
-    if (!raised) {
-      if (score >= openAt[o.position]) return raiseTo(o, o.bigBlind * (o.position === "late" ? 2.5 : 3));
-      return o.canCheck ? checkOrCall(o) : fold(o);
-    }
-    if (score >= 13) return raiseTo(o, o.currentBet * 3); // 3-bet premiums.
-    const callAt = headsUp ? 6 : o.position === "late" ? 8 : 10;
-    if (score >= callAt && o.toCall <= (o.myChips + o.myBet) * 0.12) return checkOrCall(o);
-    return fold(o);
+/**
+ * Hard: loose, aggressive and hard to read. Opens and steals wide, re-raises light, keeps betting
+ * when it's told a story, and weighs every call against the hands the betting suggests.
+ */
+function hardPreflop(o: HoldemObservation, rng: () => number): HoldemAction {
+  const score = startingHandScore(o.myHoleCards);
+  const stack = o.myChips + o.myBet;
+  const headsUp = o.numActiveOpponents === 1;
+  const raised = o.currentBet > o.bigBlind;
+
+  // Short stack: push or fold, and push plenty.
+  if (stack <= o.bigBlind * 10) {
+    const pushAt = raised ? 9 : headsUp ? 4 : o.position === "late" ? 6 : 7;
+    return score >= pushAt ? raiseTo(o, o.maxRaiseTo) : fold(o);
   }
+  if (!raised) {
+    const openAt: Record<Position, number> = { early: 9, middle: 7, late: 5, blind: headsUp ? 2 : 6 };
+    // A little extra for everyone who has limped in.
+    const limpers = Math.max(0, o.potSize / o.bigBlind - 1.5);
+    const size = o.bigBlind * (2.5 + Math.min(3, limpers));
+    if (score >= openAt[o.position]) return raiseTo(o, size);
+    if (o.canCheck) return rng() < 0.15 ? raiseTo(o, size) : checkOrCall(o);
+    // Cheap to come along with cards that flop well.
+    return score >= openAt[o.position] - 2 && o.toCall <= o.bigBlind && limpers >= 1 ? checkOrCall(o) : fold(o);
+  }
+  const price = o.toCall / stack;
+  if (o.raisesThisStreet >= 2 || price > 0.25) {
+    // It's getting serious: real hands only, and the best of them go all the way.
+    if (score >= 15) return raiseTo(o, price > 0.25 ? o.maxRaiseTo : o.currentBet * 2.4);
+    const equity = equityAgainst(o, { minScore: 9, bluffs: 1 }, 200, rng);
+    return equity > o.toCall / (o.potSize + o.toCall) + 0.03 && score >= 9 ? checkOrCall(o) : fold(o);
+  }
+  if (score >= 12) return rng() < 0.85 ? raiseTo(o, o.currentBet * 3) : checkOrCall(o); // Now and then, a trap.
+  // Re-raise light with hands a little too weak to call, more from position.
+  if (score >= 5 && rng() < HOLDEM_HARD.light[headsUp || o.position === "late" ? 0 : 1]) return raiseTo(o, o.currentBet * 3);
+  const callAt = headsUp ? 5 : o.position === "late" ? 7 : o.position === "blind" ? 7 : 9;
+  return score >= callAt && price <= 0.12 ? checkOrCall(o) : fold(o);
+}
 
-  const equity = estimateHoldemEquity(o.myHoleCards, o.communityCards, o.numActiveOpponents, 400, rng);
-  const draws = drawsFor(o.myHoleCards, o.communityCards);
-  const strongDraw = (draws.flush || draws.straight) && o.street !== "river";
-  const made = madeCategory([...o.myHoleCards, ...o.communityCards]);
-  // Draws are worth more than their raw equity when they hit and get paid.
-  const effective = equity + (strongDraw ? 0.08 : 0);
-  const sizing = 0.5 + 0.25 * Math.min(1, Math.max(0, (equity - 0.5) / 0.35)); // 50%–75% pot
+export const HOLDEM_HARD = {
+  /** Value bets and raises. */
+  betAt: 0.52,
+  raiseAt: 0.7,
+  /** How often a bet into it is taken to be a bluff. */
+  theirBluffs: 0.35,
+  /** Bluffs when checked to, one on one, by street; each extra opponent cuts them hard. */
+  bluff: { flop: 0.33, turn: 0.22, river: 0.18 } as Record<Street, number>,
+  bluffRaise: 0.06,
+  /** Re-raises before the flop with hands a little too weak to call: in position, and not. */
+  light: [0.12, 0.06],
+  /** How much bigger bets get as the hand gets stronger. */
+  press: 1,
+};
 
-  if (o.toCall === 0) {
-    // Most players call too much, so bet for value thinner and bluff rarely.
-    if (equity > 0.55) return potBet(o, sizing);
-    if (strongDraw && rng() < 0.35) return potBet(o, 0.6); // Semi-bluff.
+function hardBot(o: HoldemObservation, rng: () => number): HoldemAction {
+  if (o.street === "preflop") return hardPreflop(o, rng);
+  const h = HOLDEM_HARD;
+  const facingBet = o.toCall > 0;
+  const potOdds = o.toCall / (o.potSize + o.toCall);
+  // Big pots were built by good hands; a big bet, or a second one, means fewer bluffs.
+  const bigPot = o.potSize / o.bigBlind / (o.numActiveOpponents + 1);
+  const size = facingBet ? o.toCall / Math.max(1, o.potSize - o.toCall) : 0;
+  const bluffs = facingBet ? Math.max(0.1, h.theirBluffs - 0.12 * Math.max(0, size - 0.6) - 0.15 * (o.raisesThisStreet - 1)) : 1;
+  const equity = equityAgainst(o, { minScore: bigPot > 8 ? 8 : bigPot > 2 ? 6 : 3, bluffs }, 300, rng);
+  const draw = hasDraw(o.myHoleCards, o.communityCards);
+  const few = Math.pow(0.45, o.numActiveOpponents - 1);
+  // Sizes overlap, so a big bet might be a monster or nothing at all.
+  const sizing = () => 0.45 + rng() * 0.45 + (rng() < 0.6 ? h.press * Math.max(0, equity - 0.6) : 0);
+
+  if (!facingBet) {
+    if (equity > h.betAt) return rng() < 0.12 && o.street !== "river" ? checkOrCall(o) : potBet(o, equity > 0.85 && rng() < 0.3 ? 1.2 : sizing());
+    if (draw && rng() < 0.6) return potBet(o, sizing());
+    // Hands with no hope at showdown make the best bluffs; middling ones would rather see it.
+    if (equity < 0.42 && rng() < h.bluff[o.street] * few) return potBet(o, sizing());
     return checkOrCall(o);
   }
-  let potOdds = o.toCall / (o.potSize + o.toCall);
-  // A bet is information: the bettor's range is stronger than a random hand.
-  potOdds += 0.08;
-  // Heavy action on a scary board means someone likely has it: demand more, unless we're strong.
-  const heavy = o.raisesThisStreet >= 2 || (dangerousBoard(o.communityCards) && o.toCall >= o.potSize * 0.5);
-  if (heavy && made < 5) potOdds += 0.12;
-  if (equity > 0.75) return potBet(o, sizing);
-  if (strongDraw && o.raisesThisStreet < 2 && rng() < 0.2) return potBet(o, 0.6); // Semi-bluff raise.
-  if (effective > potOdds) return checkOrCall(o);
-  return fold(o);
+  if (equity > h.raiseAt) return rng() < 0.15 && o.street !== "river" ? checkOrCall(o) : potBet(o, 0.6 + rng() * 0.4);
+  if (o.raisesThisStreet < 2) {
+    if (draw && rng() < 0.25) return potBet(o, 0.8); // Semi-bluff raise.
+    if (equity < potOdds && rng() < h.bluffRaise * few) return potBet(o, 0.9);
+  }
+  // Draws are worth more than their raw chances when they hit and get paid.
+  return equity + (draw ? 0.06 : 0) > potOdds ? checkOrCall(o) : fold(o);
 }
 
 /** Last check that the move is allowed: never fold for free, never raise when you can't. */
