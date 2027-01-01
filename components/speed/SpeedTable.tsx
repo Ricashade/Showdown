@@ -11,6 +11,7 @@ import { DIFFICULTY_LABEL } from "@/lib/bot-ai";
 import { playCardFlip, playThud } from "@/lib/sound-effects";
 import { useWatching } from "@/components/table/watching";
 import { PlayingCard, cardName } from "@/components/ui/PlayingCard";
+import { useWide } from "@/components/table/phone";
 import { says } from "@/lib/grammar";
 
 interface SpeedTableProps {
@@ -50,18 +51,6 @@ export function chainAt(log: SpeedEvent[], n: number) {
     at = e.at;
   }
   return count;
-}
-
-function useWide() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const update = () => setWide(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return wide;
 }
 
 /** 3, 2, 1 counted on this screen from when the countdown arrived, then "Speed!" as play opens. */
@@ -195,7 +184,7 @@ export function SpeedTable({ view, focusId, canAct, onAction, bounce, connectedI
   const doubles = view.settings.allowDoubles;
 
   return (
-    <section aria-label="Table" className="felt felt-line relative mx-4 overflow-hidden rounded-[2.5rem] px-3 py-6 sm:px-8 sm:py-8">
+    <section aria-label="Table" className="felt felt-line relative mx-5 overflow-hidden rounded-[2rem] px-2 py-3 md:mx-4 md:rounded-[2.5rem] md:px-8 md:py-8">
       <SideBar side={top} view={view} run={runs[top.id]?.count} disconnected={!!connectedIds && !connectedIds.has(top.id)} />
       <div aria-hidden className="mt-3 flex justify-center gap-1.5 sm:gap-2">
         {top.filled.map((on, i) => (
@@ -204,7 +193,7 @@ export function SpeedTable({ view, focusId, canAct, onAction, bounce, connectedI
       </div>
 
       {/* The middle: spare, pile, pile, spare. */}
-      <div className="relative my-8 flex items-center justify-center gap-3 sm:gap-8">
+      <div className="relative my-6 flex items-center justify-center gap-3 md:my-8 md:gap-8">
         <Spare count={view.spareCounts[0]} />
         {([0, 1] as const).map((i) => (
           <Pile key={i} cards={view.piles[i]} count={view.pileCounts[i]} faceDown={view.phase === "countdown"} origin={origin} size={size} label={i === 0 ? "Left pile" : "Right pile"} />
@@ -275,7 +264,7 @@ export function SpeedTable({ view, focusId, canAct, onAction, bounce, connectedI
         )}
       </div>
 
-      <div className="mt-5 flex items-end justify-center gap-3 sm:gap-6">
+      <div className="mt-3 flex items-end justify-center md:mt-5 md:gap-6">
         <ul aria-label={canAct ? "Your hand" : `${name(bottom.id)}'s hand`} className="flex gap-1.5 sm:gap-2">
           {bottom.filled.map((on, i) => {
             const c = hand?.[i] ?? null;
@@ -314,14 +303,16 @@ export function SpeedTable({ view, focusId, canAct, onAction, bounce, connectedI
             );
           })}
         </ul>
-        <Stock count={bottom.stockCount} onDraw={canDraw ? draw : undefined} />
+        {wide && <Stock count={bottom.stockCount} onDraw={canDraw ? draw : undefined} />}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+      {/* On a phone the stock sits under the hand, by your thumb. */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 max-md:grid max-md:grid-cols-[1fr_auto_1fr]">
         <SideBar side={bottom} view={view} run={runs[bottom.id]?.count} you={bottom.id === view.viewerId} inline disconnected={!!connectedIds && !connectedIds.has(bottom.id)} />
+        {!wide && <Stock count={bottom.stockCount} onDraw={canDraw ? draw : undefined} />}
         {canAct && doubles && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-parchment">
-            <input type="checkbox" checked={together} onChange={(e) => setTogether(e.target.checked)} className="size-4 accent-[var(--color-brass)]" />
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-parchment max-md:min-h-11 max-md:leading-tight">
+            <input type="checkbox" checked={together} onChange={(e) => setTogether(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-brass)]" />
             Same ranks go down together
           </label>
         )}
@@ -334,7 +325,7 @@ function SideBar({ side, view, run, you, inline, disconnected }: { side: SpeedPu
   const player = view.players.find((p) => p.id === side.id);
   const left = side.filled.filter(Boolean).length + side.stockCount;
   return (
-    <p className={clsx("flex items-center justify-center gap-2 text-base text-bone", !inline && "mx-auto")}>
+    <p className={clsx("flex items-center justify-center gap-2 text-base text-bone", inline ? "max-md:flex-wrap max-md:gap-y-0" : "mx-auto")}>
       {player?.isBot && <Bot className="size-4 shrink-0 text-brass-lit" aria-label={`${DIFFICULTY_LABEL[player.botDifficulty ?? "medium"]} bot`} />}
       <span className="font-bold">{player?.name}</span>
       {you && player?.name !== "You" && <span className="text-sm text-brass-lit">you</span>}

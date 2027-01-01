@@ -61,7 +61,7 @@ export function SpeedTableScreen({ view, actingId, isHost, onAction, onStartGame
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-4xl space-y-4 pt-6 sm:px-4">
+            <main className="mx-auto max-w-4xl space-y-4 sm:px-4 md:pt-6">
               <div className="mx-4 flex items-center justify-end gap-2">
                 {!seated && view.phase !== "game_over" && <p className="mr-auto text-base text-parchment">You&apos;re watching this one.</p>}
                 <button

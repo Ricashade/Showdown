@@ -81,7 +81,7 @@ export function WarTableScreen({ view, controlIds, actingId, isHost, onAction, o
   const hostName = view.players.find((p) => p.id === view.hostId)?.name ?? "the host";
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-20 md:pb-16">
       <div inert={view.phase === "game_over"}>
         <ScreenHeader title="War" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -97,11 +97,11 @@ export function WarTableScreen({ view, controlIds, actingId, isHost, onAction, o
               onStart={onStartGame}
             />
           ) : view.sides ? (
-            <main className="mx-auto max-w-6xl space-y-8 pt-6 sm:px-4">
+            <main className="mx-auto max-w-6xl space-y-5 sm:px-4 md:space-y-8 md:pt-6">
               <TugOfWar view={view} leftId={leftId} />
               <WarTable view={view} leftId={leftId} speed={speed} connectedIds={connectedIds} />
 
-              <div className="mx-4 flex flex-col items-center gap-5 rounded-[2rem] bg-smoke-raised p-6 ring-1 ring-leather-lit sm:p-8">
+              <div className="mx-3 flex flex-col items-center gap-4 rounded-3xl bg-smoke-raised p-4 ring-1 ring-leather-lit md:mx-4 md:gap-5 md:rounded-[2rem] md:p-8">
                 {/* Your controls stay through the other side's move, greyed out, so they don't come and go. */}
                 {!duelist || acting?.isBot ? (
                   <p className="text-lg text-parchment">Watching.</p>
@@ -116,7 +116,7 @@ export function WarTableScreen({ view, controlIds, actingId, isHost, onAction, o
                             aria-label={`Play the ${cardName(c, true)}`}
                             className="block rounded-xl transition hover:-translate-y-2 focus-visible:-translate-y-2"
                           >
-                            <PlayingCard card={c} size="lg" />
+                            <PlayingCard card={c} size="hand" />
                           </button>
                         </li>
                       ))}
@@ -135,7 +135,7 @@ export function WarTableScreen({ view, controlIds, actingId, isHost, onAction, o
                     )}
                   >
                     {view.stage === "war" ? "Flip for the War" : "Flip"}
-                    <kbd className="ml-3 rounded-md bg-black/20 px-2 py-0.5 align-middle font-sans text-sm font-bold">Space</kbd>
+                    <kbd className="ml-3 max-md:hidden rounded-md bg-black/20 px-2 py-0.5 align-middle font-sans text-sm font-bold">Space</kbd>
                   </motion.button>
                 )}
 
