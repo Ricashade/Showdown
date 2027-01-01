@@ -28,9 +28,11 @@ function Guide({ onDemo }: { onDemo: () => void }) {
     <div className="grid items-start gap-4 md:grid-cols-2">
       <Panel title="Higher card wins" className="md:col-span-2">
         <p className="max-w-2xl text-base text-parchment">Each player gets half the deck. Both flip the top card; the higher one takes both. Suits don&apos;t matter. Win every card to win the game.</p>
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-3 max-md:flex-wrap max-md:justify-between max-md:gap-y-1.5">
           <span className="text-sm text-ash">High</span>
-          <Fan spec="AS KH QD JC TS 9H 8D 7C 6S 5H 4D 3C 2S" />
+          <span className="max-md:order-last">
+            <Fan spec="AS KH QD JC TS 9H 8D 7C 6S 5H 4D 3C 2S" />
+          </span>
           <span className="text-sm text-ash">Low</span>
         </div>
         <button onClick={onDemo} className="mt-4 min-h-11 rounded-full bg-brass px-5 text-base font-bold text-smoke hover:bg-brass-lit">

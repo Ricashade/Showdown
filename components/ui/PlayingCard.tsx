@@ -6,7 +6,7 @@ import clsx from "clsx";
 import type { Card } from "@/types/cards";
 import { isRedSuit, rankName, rankShort, suitName, suitSymbol } from "@/lib/cards";
 
-export type CardSize = "xs" | "sm" | "md" | "lg" | "seat" | "hand";
+export type CardSize = "xs" | "sm" | "md" | "lg" | "seat" | "mid" | "hand";
 export type CardHighlight = "match" | "partial" | null;
 
 const SIZE: Record<CardSize, { box: string; corner: string; pip: string }> = {
@@ -17,6 +17,7 @@ const SIZE: Record<CardSize, { box: string; corner: string; pip: string }> = {
   lg: { box: "w-20 h-28 rounded-xl", corner: "text-lg", pip: "text-4xl" },
   // For tables with one layout: a size down on a phone. Other players' cards, and your own.
   seat: { box: "w-7 h-10 rounded md:w-10 md:h-14 md:rounded-md", corner: "text-[0.625rem] md:text-xs", pip: "text-xs md:text-lg" },
+  mid: { box: "w-10 h-14 rounded-md md:w-14 md:h-20 md:rounded-lg", corner: "text-xs md:text-sm", pip: "text-lg md:text-2xl" },
   hand: { box: "w-14 h-20 rounded-lg md:w-20 md:h-28 md:rounded-xl", corner: "text-sm md:text-lg", pip: "text-2xl md:text-4xl" },
 };
 
