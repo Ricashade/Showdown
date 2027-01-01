@@ -58,12 +58,16 @@ export function chooseWildSlot(obs: GarbageObservation, options: number[], diffi
   return options.reduce((best, i) => (score(i) > score(best) ? i : best), options[0]);
 }
 
+/** How often each bot takes a discard it can use. */
+const NOTICES: Record<BotDifficulty, number> = { easy: 0.5, medium: 0.85, hard: 1 };
+
 export function getGarbageBotAction(obs: GarbageObservation, difficulty: BotDifficulty, rng: () => number = Math.random): GarbageAction {
   const playerId = obs.myId;
   const { legal } = obs;
   if (legal.mustDraw) {
-    // A card off the discard pile is sure progress; Easy sometimes gambles on the stock anyway.
-    const take = legal.canTakeDiscard && (difficulty !== "easy" || rng() < 0.5);
+    // A card off the discard pile is sure progress. Easy often gambles on the stock anyway, and
+    // Medium misses one now and then.
+    const take = legal.canTakeDiscard && rng() < NOTICES[difficulty];
     return { type: "DRAW", playerId, source: take ? "discard" : "stock" };
   }
   if (legal.mustDiscard) return { type: "DISCARD", playerId };

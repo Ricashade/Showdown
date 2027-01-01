@@ -73,6 +73,12 @@ function chainLength(move: Move, obs: SpeedObservation): number {
   }
 }
 
+/** Cards it could still play straight after this move, on either pile. */
+function playableAfter(move: Move, obs: SpeedObservation): number {
+  const tops = [move.cards.at(-1)!, obs.tops[move.pile === 0 ? 1 : 0]];
+  return obs.hand.filter((c) => c && !move.cards.includes(c) && tops.some((t) => t && fits(c, t, obs.settings.allowSameRank))).length;
+}
+
 const slam = (obs: SpeedObservation, m: Move): SpeedAction => ({ type: "PLAY", playerId: obs.myId, cardIds: m.cards.map((c) => c.id), pile: m.pile, expectedTopId: obs.tops[m.pile]!.id });
 
 /** What the bot does when its moment comes; null when it has nothing to do. */
@@ -82,8 +88,8 @@ export function getSpeedBotAction(obs: SpeedObservation, difficulty: BotDifficul
   if (moves.length) {
     if (difficulty === "easy") return slam(obs, moves[Math.floor(rng() * moves.length)]);
     if (difficulty === "medium") return slam(obs, [...moves].sort((a, b) => b.cards.length - a.cards.length)[0]);
-    // Hard keeps going where it's going, and otherwise starts the longest run it can.
-    const scored = moves.map((m) => ({ m, score: chainLength(m, obs) * 10 + (m.pile === obs.chainPile ? 5 : 0) }));
+    // Hard keeps going where it's going, otherwise starts the longest run it can, and keeps its options open.
+    const scored = moves.map((m) => ({ m, score: chainLength(m, obs) * 10 + (m.pile === obs.chainPile ? 5 : 0) + playableAfter(m, obs) * 2 }));
     return slam(obs, scored.sort((a, b) => b.score - a.score)[0].m);
   }
   if (!obs.settings.autoDraw && obs.stockCount > 0 && obs.hand.includes(null)) return { type: "DRAW", playerId: obs.myId };
