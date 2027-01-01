@@ -40,7 +40,7 @@ import { randomId } from "./multiplayer/room-code";
 
 export { estimateBidProbability, getBSPokerBotAction, observeBsPoker } from "./bots/bs-poker-bot";
 export { estimateHoldemEquity, getHoldemBotAction, observeHoldem, startingHandScore } from "./bots/holdem-bot";
-export { basicStrategy, getBlackjackBotAction, observeBlackjack } from "./bots/blackjack-bot";
+export { basicStrategy, countedStrategy, getBlackjackBotAction, observeBlackjack } from "./bots/blackjack-bot";
 export { arrangeRevealed, chooseWildSlot, getGarbageBotAction, observeGarbage } from "./bots/garbage-bot";
 export { getRummyBotAction, observeRummy } from "./bots/rummy-bot";
 export { chooseWarCard, getWarBotAction, observeWar } from "./bots/war-bot";

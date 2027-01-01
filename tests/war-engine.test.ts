@@ -158,10 +158,12 @@ describe("Tactical War", () => {
   });
 
   it("bots: Easy picks at random, Medium saves Aces and Kings, everyone goes big in a War", () => {
-    const obs = { myId: "b", tactical: true, hand: cards("AS 9C 4D"), atWar: false, myCount: 26, theirCount: 26, tableUp: [], highTotal: 8 };
-    expect(chooseWarCard(obs, "medium", Math.random).id).toBe("9C");
-    expect(chooseWarCard({ ...obs, atWar: true }, "medium", Math.random).id).toBe("AS");
-    expect(chooseWarCard({ ...obs, hand: cards("AS KC 4D") }, "hard", Math.random).id).toBe("KC");
+    const obs = { myId: "b", tactical: true, hand: cards("AS 9C 4D"), atWar: false };
+    expect(chooseWarCard(obs, "medium", () => 0.5).id).toBe("9C");
+    expect(chooseWarCard({ ...obs, atWar: true }, "medium", () => 0.5).id).toBe("AS");
+    // Hard holds on to everything that wins Wars, fights with a middling card, and gives up a bad one.
+    expect(chooseWarCard({ ...obs, hand: cards("AS QC 9D") }, "hard", Math.random).id).toBe("9D");
+    expect(chooseWarCard({ ...obs, hand: cards("AS KC 4D") }, "hard", Math.random).id).toBe("4D");
   });
 });
 
