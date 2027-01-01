@@ -26,8 +26,8 @@ export function BouillotteTable({ view, focusId, connectedIds }: BouillotteTable
 
   // On wider screens the felt takes the height the window leaves, and the seats, the pile and your hand spread evenly in it.
   return (
-    <section aria-label="Table" className="felt felt-line relative mx-4 flex flex-col justify-between rounded-[2.5rem] px-4 py-6 sm:px-8 sm:py-5 md:h-[calc(100dvh-16.5rem)] md:min-h-fit">
-      <ul className="flex flex-wrap items-start justify-center gap-x-2 gap-y-5 sm:gap-x-10">
+    <section aria-label="Table" className="felt felt-line relative mx-5 flex flex-col justify-between rounded-[2rem] px-2 py-3 max-md:isolate md:mx-4 md:rounded-[2.5rem] md:px-8 md:py-5 md:h-[calc(100dvh-16.5rem)] md:min-h-fit">
+      <ul className="flex flex-wrap items-start justify-center gap-x-1.5 gap-y-2 md:gap-x-10 md:gap-y-5">
         {others.map((p) => (
           <li key={p.id}>
             <Seat player={p} view={view} winning={winning} disconnected={!!connectedIds && !connectedIds.has(p.id)} />
@@ -38,7 +38,7 @@ export function BouillotteTable({ view, focusId, connectedIds }: BouillotteTable
       <Pedestal view={view} />
 
       {focus && (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-2 max-md:sticky max-md:bottom-32 max-md:z-10 md:gap-3">
           <div className="flex min-h-8 items-center">
             {!!focus.hand?.length && view.retourne && view.phase !== "lobby" && <Helper hand={focus.hand as StandardCard[]} retourne={view.retourne as StandardCard} favori={view.settings.brelanFavori} />}
           </div>
@@ -55,7 +55,7 @@ function Seat({ player: p, view, winning, big, you, disconnected }: { player: Bo
   const last = view.lastActions[p.id];
   const cards: (Card | null)[] = p.hand ?? (p.inHand ? [null, null, null] : []);
   // One size all hand, revealed or not, so the board never grows mid-round.
-  const size = big ? "lg" : "sm";
+  const size = big ? "hand" : "seat";
   const busted = p.status === "busted";
   const note = won ? (
     <span className="text-sm font-bold text-brass-lit">+{chips(won)}</span>
@@ -69,38 +69,38 @@ function Seat({ player: p, view, winning, big, you, disconnected }: { player: Bo
   ) : null;
 
   return (
-    <div className={clsx("flex flex-col items-center gap-3", busted && "opacity-40")}>
-      <div className={clsx("flex min-h-14 items-end", p.folded && "opacity-45")}>
+    <div className={clsx("flex items-center md:flex-col md:gap-3", big ? "gap-5" : "flex-col gap-1.5", busted && "opacity-40")}>
+      <div className={clsx("flex items-end md:min-h-14", !big && "min-h-10", p.folded && "opacity-45")}>
         {busted ? (
           <span className="text-sm text-ash">Out</span>
         ) : (
           cards.map((c, i) => (
-            <div key={`${view.handNumber}-${c?.id ?? i}`} className={clsx(i > 0 && (size === "lg" ? "-ml-5" : "-ml-4"))} style={{ transform: `rotate(${(i - 1) * 5}deg)` }}>
+            <div key={`${view.handNumber}-${c?.id ?? i}`} className={clsx(i > 0 && (big ? "-ml-5" : "-ml-3 md:-ml-4"))} style={{ transform: `rotate(${(i - 1) * 5}deg)` }}>
               <PlayingCard card={c} faceUp={!!c} size={size} highlight={c && winning.has(c.id) ? "match" : null} dealDelay={i * 0.06} />
             </div>
           ))
         )}
       </div>
       <div className="relative flex flex-col items-center gap-1">
-        <div className={clsx("relative flex min-w-24 flex-col items-center rounded-2xl px-2 py-1.5 sm:min-w-28 sm:px-3", isTurn ? "bg-leather-lit ring-2 ring-brass-lit" : won ? "bg-leather ring-2 ring-brass-lit" : "bg-leather")}>
+        <div className={clsx("relative flex flex-col items-center md:min-w-28 md:rounded-2xl md:px-3 md:py-1.5", big ? "min-w-24 rounded-2xl px-2 py-1.5" : "w-17 rounded-xl px-1 py-0.5 md:w-auto", isTurn ? "bg-leather-lit ring-2 ring-brass-lit" : won ? "bg-leather ring-2 ring-brass-lit" : "bg-leather")}>
           {view.dealerId === p.id && !busted && (
-            <span aria-label="Dealer" className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-bone font-display text-sm font-extrabold text-smoke shadow">
+            <span aria-label="Dealer" className="absolute -top-2 -right-2 grid size-5 md:size-6 place-items-center rounded-full bg-bone font-display text-sm font-extrabold text-smoke shadow">
               D
             </span>
           )}
-          <div className={clsx("flex items-baseline gap-1.5", big ? "max-w-40" : "max-w-24 flex-col items-center gap-0 sm:max-w-40 sm:flex-row sm:gap-1.5")}>
-            <span data-seat-of={p.id} className={clsx("max-w-full truncate text-sm font-bold sm:text-base", isTurn ? "text-bone" : "text-parchment")}>
+          <div className={clsx("flex items-baseline gap-1.5", big ? "max-w-40" : "max-w-full md:max-w-40")}>
+            <span data-seat-of={p.id} className={clsx("max-w-full truncate font-bold md:text-base", big ? "text-sm" : "text-xs", isTurn ? "text-bone" : "text-parchment")}>
               {p.name}
             </span>
             {you && p.name !== "You" && <span className="text-xs text-brass-lit">you</span>}
-            {p.isBot && <span className="text-xs text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
+            {p.isBot && <span className="text-xs text-brass-lit max-md:hidden">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
           </div>
           {!busted && <span className="font-display text-lg leading-tight font-bold text-brass-lit tabular-nums">{chips(p.chips)}</span>}
           {disconnected && !busted && <span className="text-xs text-parchment">Reconnecting…</span>}
         </div>
         {/* What just happened at this seat: on a line kept for it under other seats, beside your own. */}
         {big ? (
-          note && <div className="absolute top-1/2 left-full ml-3 -translate-y-1/2 whitespace-nowrap">{note}</div>
+          note && <div className="whitespace-nowrap md:absolute md:top-1/2 md:left-full md:ml-3 md:-translate-y-1/2">{note}</div>
         ) : (
           <div className="flex h-5 items-center">{note}</div>
         )}
@@ -113,7 +113,7 @@ function Seat({ player: p, view, winning, big, you, disconnected }: { player: Bo
 function Pedestal({ view }: { view: BouillotteView }) {
   const corner = "absolute size-3 border-brass-lit/80";
   return (
-    <div className="my-8 flex items-center justify-center gap-6 sm:gap-10 md:my-1">
+    <div className="my-3 flex items-center justify-center gap-6 md:my-1 md:gap-10">
       <div className="flex flex-col items-center gap-1" role="img" aria-label={`Stub, ${view.stubCount} cards`}>
         <div className="relative h-14 w-10">
           {view.stubCount > 0 ? (

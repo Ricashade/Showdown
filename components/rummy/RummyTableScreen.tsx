@@ -81,7 +81,7 @@ export function RummyTableScreen({ view, actingId, isHost, onAction, onStartGame
   const showWinner = view.phase === "game_over" && !showResult;
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={showRound || showResult || showWinner}>
         <ScreenHeader title="Rummy" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -97,8 +97,8 @@ export function RummyTableScreen({ view, actingId, isHost, onAction, onStartGame
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-7 pt-6 sm:px-4">
-              <p className="min-h-8 text-center font-display text-2xl font-bold text-bone">{prompt}</p>
+            <main className="mx-auto max-w-6xl space-y-4 sm:px-4 md:space-y-7 md:pt-6">
+              <p className="min-h-6 px-3 text-center font-display text-base font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
               <LayoutGroup>
                 <RummyTable view={view} focusId={focusId} legal={humanTurn ? legal : { ...legal, isMyTurn: false, mustDraw: false, canPlay: false }} actingId={actingId} onAction={onAction} connectedIds={connectedIds} />
               </LayoutGroup>

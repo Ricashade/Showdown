@@ -101,7 +101,7 @@ export function BlackjackTableScreen({ view, actingId, isHost, onAction, onStart
   }
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={showResult || showGameOver}>
         <ScreenHeader title="Blackjack" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -117,12 +117,12 @@ export function BlackjackTableScreen({ view, actingId, isHost, onAction, onStart
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-8 pt-8 sm:px-4">
+            <main className="mx-auto max-w-6xl pt-5 sm:px-4 md:space-y-8 md:pt-8">
               <BlackjackTable view={view} connectedIds={connectedIds} />
               {view.phase !== "game_over" && panel && (
-                <div className="relative mx-4 min-h-40 rounded-[2rem] bg-smoke-raised p-5 ring-1 ring-leather-lit sm:px-7">
+                <div className="phone-bar ring-leather-lit md:relative md:mx-4 md:min-h-40 md:rounded-[2rem] md:bg-smoke-raised md:p-5 md:px-7 md:ring-1">
                   {timer && (
-                    <div className="absolute top-5 right-6">
+                    <div className="max-md:mb-1.5 md:absolute md:top-5 md:right-6">
                       <Countdown deadline={view.deadline} total={timer.total} label={timer.label} />
                     </div>
                   )}

@@ -108,7 +108,7 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
   else prompt = "";
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <div inert={showRound || showWinner}>
         <ScreenHeader title="Garbage" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -124,18 +124,18 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-5 pt-6 sm:px-4">
-              <p className="min-h-8 text-center font-display text-2xl font-bold text-bone">
+            <main className="mx-auto max-w-6xl space-y-3 sm:px-4 md:space-y-5 md:pt-6">
+              <p className="text-center font-display text-base leading-5 font-bold text-bone max-md:flex max-md:min-h-10 max-md:items-center max-md:justify-center max-md:px-3 md:min-h-8 md:text-2xl">
                 {prompt}
               </p>
               {view.phase === "reveal" && (
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="phone-bar flex flex-wrap justify-center gap-2 md:gap-3">
                   {/* Your Done stays once pressed, greyed out, so the row doesn't come and go. */}
                   {acting && !acting.isBot && (
                     <button
                       onClick={() => onAction({ type: "REVEAL_DONE", playerId: acting.id })}
                       disabled={!legal.canRearrange}
-                      className="min-h-12 rounded-full bg-brass px-8 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-40"
+                      className="min-h-12 rounded-full bg-brass px-8 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-40 max-md:flex-1"
                     >
                       Done
                     </button>
@@ -143,7 +143,7 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
                   {isHost && (!legal.canRearrange || stillArranging.length > 1) && (
                     <button
                       onClick={() => onAction({ type: "FINISH_REVEAL", playerId: view.hostId })}
-                      className="min-h-12 rounded-full border-2 border-bone/60 px-6 text-base font-bold text-bone hover:border-bone"
+                      className="min-h-12 rounded-full border-2 border-bone/60 px-3 text-base font-bold text-bone hover:border-bone max-md:flex-1 md:px-6"
                     >
                       End the round now
                     </button>

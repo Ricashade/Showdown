@@ -87,7 +87,7 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
   const chip = "flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-parchment ring-1 ring-leather-lit transition hover:text-bone hover:ring-brass";
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={view.phase === "game_over"}>
         <ScreenHeader title="Thirteen" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -103,11 +103,12 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-7 pt-3 sm:px-4">
+            <main className="mx-auto max-w-6xl space-y-4 sm:px-4 md:space-y-7 md:pt-3">
               <div className="mx-4 flex flex-wrap items-center justify-between gap-3">
                 {/* Both lines keep their height (the last play, then your prompt), so the table never moves. */}
                 <div className="min-w-0 flex-1" aria-live="polite">
-                  <div className="min-h-7">
+                  {/* The seats and the pile say as much on a phone. */}
+                  <div className="min-h-7 max-md:hidden">
                   <AnimatePresence mode="wait">
                     {latest && (
                       <motion.p key={latest.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-lg text-parchment">
@@ -116,7 +117,7 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
                     )}
                   </AnimatePresence>
                   </div>
-                  <p className="min-h-8 font-display text-2xl font-bold text-bone">{prompt}</p>
+                  <p className="min-h-7 font-display text-xl leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
                 </div>
                 <div className="flex gap-2">
                   <button

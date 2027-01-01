@@ -115,10 +115,10 @@ body {
     padding-inline: 4.5rem 0.75rem;
   }
   /* A row above the buttons, free to run over the chat button's corner. */
-  .phone-bar > .bar-wide {
+  .phone-bar .bar-wide {
     margin-right: -3.75rem;
   }
-  [data-chat-side="left"] .phone-bar > .bar-wide {
+  [data-chat-side="left"] .phone-bar .bar-wide {
     margin-inline: -3.75rem 0;
   }
 }

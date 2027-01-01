@@ -51,7 +51,7 @@ export function BouillotteTableScreen({ view, actingId, isHost, onAction, onStar
   else if (view.phase === "betting") prompt = myTurn ? (legal.canCheck ? "Your move." : `${chips(legal.callAmount)} to call.`) : turn?.isBot ? `${turn.name} is thinking…` : `Waiting for ${turn?.name}.`;
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={view.phase === "game_over" || view.phase === "hand_over"}>
         <ScreenHeader
           title="Bouillotte"
@@ -60,7 +60,7 @@ export function BouillotteTableScreen({ view, actingId, isHost, onAction, onStar
             view.phase === "lobby"
               ? headerExtra
               : prompt && (
-                  <p aria-live="polite" className="font-display text-2xl font-bold text-bone">
+                  <p aria-live="polite" className="font-display text-xl leading-tight font-bold text-bone max-md:order-last max-md:w-full max-md:text-center md:text-2xl">
                     {prompt}
                   </p>
                 )
@@ -79,7 +79,7 @@ export function BouillotteTableScreen({ view, actingId, isHost, onAction, onStar
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-4 pt-8 sm:px-4">
+            <main className="mx-auto max-w-6xl space-y-4 pt-5 sm:px-4 md:pt-8">
               <BouillotteTable view={view} focusId={focusId} connectedIds={connectedIds} />
               {myTurn ? (
                 <BouillotteActions view={view} legal={legal} actingId={actingId!} onAction={onAction} />

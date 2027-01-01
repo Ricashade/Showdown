@@ -38,22 +38,25 @@ export function BlackjackTable({ view, connectedIds }: BlackjackTableProps) {
     // On wider screens the felt takes the height the window leaves, and the dealer, the rules and the seats spread evenly in it.
     <section
       aria-label="Table"
-      className="felt felt-line relative mx-4 rounded-t-[3rem] rounded-b-[45%_30%] px-4 pt-7 pb-14 sm:px-10 md:pb-12 md:flex md:h-[calc(100dvh-19.25rem)] md:min-h-fit md:flex-col md:justify-between"
+      className="felt felt-line relative mx-5 rounded-[2rem] px-2 py-3 max-md:isolate md:mx-4 md:rounded-t-[3rem] md:rounded-b-[45%_30%] md:px-10 md:pt-7 md:pb-12 md:flex md:h-[calc(100dvh-19.25rem)] md:min-h-fit md:flex-col md:justify-between"
     >
       <Dealer view={view} delayFor={(i) => (i < 2 ? dealOrder(dealtIn.length, i) : 0)} />
 
-      <div aria-hidden className="mt-3 text-center font-display text-bone">
-        <p className="text-2xl font-extrabold sm:text-3xl">Blackjack pays 3 to 2</p>
-        <p className="text-sm font-bold sm:text-base">Dealer hits soft 17 · Insurance pays 2 to 1</p>
+      <div aria-hidden className={clsx("mt-2 text-center font-display text-bone md:mt-3", view.players.length > 5 && "max-md:hidden")}>
+        <p className="text-lg leading-tight font-extrabold md:text-3xl">Blackjack pays 3 to 2</p>
+        <p className="text-xs font-bold md:text-base">Dealer hits soft 17 · Insurance pays 2 to 1</p>
       </div>
 
-      <ul className="mt-4 flex flex-wrap items-start justify-center gap-x-4 gap-y-8 sm:gap-x-6 md:mt-2">
+      <ul className={clsx("mt-3 flex flex-wrap items-start justify-center gap-y-2 md:mt-2 md:gap-x-6 md:gap-y-8", view.players.length > 5 && view.players.length < 8 ? "gap-x-5" : "gap-x-1.5")}>
         {view.players.map((p, i) => {
           const fromCenter = Math.abs(i - (view.players.length - 1) / 2) / Math.max(1, (view.players.length - 1) / 2);
           const seat = dealtIn.findIndex((x) => x.id === p.id);
           return (
             // Seats follow the curve of the rail: the ends sit higher than the middle.
-            <li key={p.id} className="md:translate-y-[var(--arc)]" style={{ "--arc": `${-fromCenter * fromCenter * 36}px` } as React.CSSProperties}>
+            <li
+              key={p.id}
+              className={clsx("md:translate-y-[var(--arc)]", view.viewerId === p.id && "max-md:sticky max-md:bottom-20 max-md:z-10 max-md:order-last max-md:flex max-md:w-full max-md:justify-center")}
+              style={{ "--arc": `${-fromCenter * fromCenter * 36}px` } as React.CSSProperties}>
               <Seat
                 player={p}
                 view={view}
@@ -76,7 +79,7 @@ function Dealer({ view, delayFor }: { view: BlackjackView; delayFor: (card: numb
   const isDealerTurn = view.phase === "dealer";
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex items-center justify-center gap-3 md:flex-col md:justify-start md:gap-2">
       <div className="flex min-h-20 items-end" aria-label="Dealer's cards" role="group">
         {cards.length === 0 ? (
           <div className="h-20 w-14 rounded-lg border border-dashed border-bone/30" />
@@ -120,7 +123,7 @@ function Seat({
   const isTurn = view.phase === "playing" && view.currentTurnId === p.id;
   const out = p.status === "busted";
   const net = view.phase === "settled" || view.phase === "game_over" ? view.result?.net[p.id] : undefined;
-  const size = isViewer ? "md" : "sm";
+  const size = isViewer ? "md" : "seat";
 
   let status: string | null = null;
   if (view.phase === "betting" && !out) status = p.bet > 0 ? `Bet ${chips(p.bet)}` : p.isBot ? null : "No bet yet";
@@ -129,9 +132,9 @@ function Seat({
   }
 
   return (
-    <div className={clsx("flex w-max flex-col items-center gap-2", out && "opacity-50")}>
+    <div className={clsx("flex w-max items-center md:flex-col md:gap-2", isViewer ? "gap-3" : "flex-col gap-1", out && "opacity-50")}>
       {/* Room for a hand is kept from the start, so the seats don't jump when the cards come out. */}
-      <div className={clsx("flex items-end gap-3", size === "md" ? "min-h-36" : "min-h-30")}>
+      <div className={clsx("flex items-end gap-1 md:gap-3", isViewer ? "min-h-31 md:min-h-36" : "min-h-18 md:min-h-30")}>
         {p.hands.map((hand, h) => (
             <Hand
               key={h}
@@ -146,20 +149,21 @@ function Seat({
 
       <div
         className={clsx(
-          "flex min-w-28 flex-col items-center rounded-2xl px-3 py-1.5",
+          "flex flex-col items-center md:min-w-28 md:rounded-2xl md:px-3 md:py-1.5",
+          isViewer ? "min-w-22 rounded-2xl px-2 py-1.5" : "w-17 rounded-xl px-1 py-0.5 md:w-auto",
           // Whose turn it is shows on the seat itself: its name box turns brass.
           isTurn ? "bg-brass ring-2 ring-brass-lit" : net !== undefined && net > 0 ? "bg-leather ring-2 ring-brass-lit" : "bg-leather",
         )}
       >
-        <div className="flex max-w-40 items-baseline gap-1.5">
-          <span data-seat-of={p.id} className={clsx("truncate text-base font-bold", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
+        <div className="flex max-w-full items-baseline gap-1.5 md:max-w-40">
+          <span data-seat-of={p.id} className={clsx("truncate font-bold md:text-base", isViewer ? "text-base" : "text-xs", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
           {isViewer && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>you</span>}
-          {p.isBot && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
+          {p.isBot && <span className={clsx("text-xs max-md:hidden", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
         </div>
         {out ? (
           <span className="text-sm text-ash">Out</span>
         ) : (
-          <span className={clsx("font-display text-lg leading-tight font-bold tabular-nums", isTurn ? "text-smoke" : "text-brass-lit")}>{chips(p.chips)}</span>
+          <span className={clsx("font-display leading-tight font-bold tabular-nums md:text-lg", isViewer ? "text-lg" : "text-base", isTurn ? "text-smoke" : "text-brass-lit")}>{chips(p.chips)}</span>
         )}
         {disconnected && !out && <span className="text-xs text-parchment">Reconnecting…</span>}
       </div>
@@ -171,7 +175,15 @@ function Seat({
             {net > 0 ? `+${chips(net)}` : net < 0 ? `−${chips(-net)}` : "Even"}
           </span>
         ) : (
-          status && <span className="text-xs font-bold text-parchment">{status}</span>
+          <>
+            {status && <span className="text-xs font-bold text-parchment">{status}</span>}
+            {/* On a phone the other players' bets sit here, not beside each hand. */}
+            {!status && !isViewer && p.hands.length > 0 && (
+              <span className="md:hidden">
+                <BetChip amount={p.hands.reduce((n, h) => n + h.bet, 0)} />
+              </span>
+            )}
+          </>
         )}
       </div>
     </div>
@@ -186,7 +198,7 @@ function Hand({
   delayFor,
 }: {
   hand: BlackjackHand;
-  size: "sm" | "md";
+  size: "seat" | "md";
   active: boolean;
   settled: boolean;
   delayFor: (card: number) => number;
@@ -197,10 +209,10 @@ function Hand({
   const won = outcome === "win" || outcome === "blackjack";
 
   return (
-    <div className={clsx("flex flex-col items-center gap-1.5 rounded-2xl p-1.5", active && "bg-black/20 ring-2 ring-brass-lit")}>
+    <div className={clsx("flex flex-col items-center rounded-2xl md:gap-1.5 md:p-1.5", size === "md" ? "gap-1.5 p-1.5" : "gap-1 p-1", active && "bg-black/20 ring-2 ring-brass-lit")}>
       <div className="flex">
         {hand.cards.map((c, i) => (
-          <div key={`${c.id}-${i}`} className={clsx(i > 0 && (size === "md" ? "-ml-8" : "-ml-6"))}>
+          <div key={`${c.id}-${i}`} className={clsx(i > 0 && (size === "md" ? "-ml-8" : "-ml-4 md:-ml-6"))}>
             <PlayingCard card={c} size={size} dealDelay={delayFor(i)} dimmed={outcome === "bust" || outcome === "lose"} />
           </div>
         ))}
@@ -208,15 +220,18 @@ function Hand({
       <div className="flex items-center gap-1.5">
         <span
           className={clsx(
-            "rounded-full px-2 font-display text-base font-extrabold tabular-nums",
+            "rounded-full px-2 font-display font-extrabold tabular-nums md:text-base",
+            size === "md" ? "text-base" : "text-sm",
             label === "Bust" ? "bg-chip text-bone" : natural ? "bg-brass text-smoke" : "bg-smoke/70 text-bone",
           )}
         >
           {label}
         </span>
-        <BetChip amount={hand.bet} doubled={hand.doubled} />
+        <span className={clsx(size === "seat" && "max-md:hidden")}>
+          <BetChip amount={hand.bet} doubled={hand.doubled} />
+        </span>
       </div>
-      <span className={clsx("h-4 text-xs font-bold", won ? "text-brass-lit" : "text-parchment")}>{outcome && outcome !== "bust" ? OUTCOME[outcome] : ""}</span>
+      <span className={clsx("h-4 text-xs font-bold", (size === "seat" || !outcome) && "max-md:hidden", won ? "text-brass-lit" : "text-parchment")}>{outcome && outcome !== "bust" ? OUTCOME[outcome] : ""}</span>
     </div>
   );
 }

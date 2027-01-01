@@ -49,7 +49,7 @@ export function GoFishTableScreen({ view, actingId, isHost, onAction, onStartGam
   }
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-24 md:pb-5">
       <div inert={view.phase === "game_over"}>
         <ScreenHeader title="Go Fish" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -65,27 +65,28 @@ export function GoFishTableScreen({ view, actingId, isHost, onAction, onStartGam
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-7 pt-6 sm:px-4">
+            <main className="mx-auto max-w-6xl space-y-4 sm:px-4 md:space-y-7 md:pt-6">
               <div className="mx-4 flex flex-wrap items-center justify-between gap-3">
                 {/* Both lines keep their height (the last ask, then your prompt), so the table never moves. */}
                 <div className="min-w-0 flex-1" aria-live="polite">
-                  <div className="min-h-7">
+                  <div className="min-h-9 md:min-h-7">
                   <AnimatePresence mode="wait">
                     {lastAsk && (
-                      <motion.p key={lastAsk.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-lg text-parchment">
+                      <motion.p key={lastAsk.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-sm leading-tight text-parchment md:text-lg">
                         {describeEvent(lastAsk, name)}
                         {latest && latest.kind === "book" && <span className="ml-2 font-bold text-brass-lit">{describeEvent(latest, name)}</span>}
                       </motion.p>
                     )}
                   </AnimatePresence>
                   </div>
-                  <p className="min-h-8 font-display text-2xl font-bold text-bone">{prompt}</p>
+                  <p className="min-h-7 font-display text-xl leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
                 </div>
                 <button
                   onClick={() => setShowLog(true)}
                   className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-parchment ring-1 ring-leather-lit transition hover:text-bone hover:ring-brass"
                 >
-                  <History className="size-4" aria-hidden /> Table history
+                  <History className="size-4" aria-hidden /> <span className="max-md:hidden">Table history</span>
+                  <span className="md:hidden">History</span>
                 </button>
               </div>
               <GoFishTable view={view} focusId={focusId} legal={myTurn ? legal : { ...legal, isMyTurn: false }} actingId={actingId} onAction={onAction} connectedIds={connectedIds} />

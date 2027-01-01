@@ -131,8 +131,8 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                // On a phone it passes above the button bar instead of over it.
-                className={clsx("absolute bottom-full mb-5 w-max md:static md:mb-0", right ? "right-0" : "left-0", "max-w-[min(20rem,calc(100vw-7rem))] truncate rounded-full bg-smoke/80 px-4 py-2 text-left text-sm text-bone shadow-lg ring-1 ring-bone/10 backdrop-blur-md")}
+                // On a phone it passes at the top of the screen, clear of your cards and buttons.
+                className="fixed inset-x-3 top-2 mx-auto w-fit md:static md:mx-0 max-w-[min(20rem,calc(100vw-7rem))] truncate rounded-full bg-smoke/80 px-4 py-2 text-left text-sm text-bone shadow-lg ring-1 ring-bone/10 backdrop-blur-md"
               >
                 {preview.kind === "system" ? (
                   <span className="text-parchment">{preview.text}</span>
