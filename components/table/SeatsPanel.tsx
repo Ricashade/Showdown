@@ -68,7 +68,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
   const [moving, setMoving] = useState<Moving | null>(null);
   const canStart = players.length >= minPlayers && !blocked;
   return (
-    <section aria-labelledby="seats-heading" className="felt self-start rounded-[2rem] p-6 sm:p-8">
+    <section aria-labelledby="seats-heading" className="felt self-start rounded-[2rem] p-5 sm:p-8">
       {options.roomCode && <RoomCode code={options.roomCode} lock={options.lock} />}
 
       <h2 id="seats-heading" className="font-display text-4xl font-bold text-bone">
@@ -152,8 +152,8 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
       )}
 
       {options.onAddBot && (
-        <div role="group" aria-label="Add a bot" className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 pr-1 text-sm font-bold text-bone">
+        <div role="group" aria-label="Add a bot" className="mt-4 grid grid-cols-3 items-center gap-2 sm:flex sm:flex-wrap">
+          <span className="col-span-3 flex items-center gap-1.5 pr-1 text-sm font-bold text-bone">
             <Bot className="size-4" aria-hidden /> Add a bot
           </span>
           {(["easy", "medium", "hard"] as const).map((d) => (
@@ -176,7 +176,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
             onClick={onStart}
             disabled={!canStart}
             aria-describedby={canStart ? undefined : "start-note"}
-            className="mt-8 min-h-14 w-full rounded-full bg-brass font-display text-2xl font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40"
+            className="mt-6 min-h-14 w-full sm:mt-8 rounded-full bg-brass font-display text-2xl font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40"
           >
             Start game
           </button>

@@ -71,6 +71,58 @@ body {
   pointer-events: none;
 }
 
+/* Your controls while it isn't your turn: still there, greyed out. */
+.waiting {
+  opacity: 0.4;
+}
+@media (max-width: 767px) {
+  /* On a phone only what's on the bar fades, so the table doesn't show through it. */
+  .waiting:has(.phone-bar) {
+    opacity: 1;
+  }
+  .waiting .phone-bar > *,
+  .waiting .phone-fade {
+    opacity: 0.4;
+  }
+}
+
+/* Phones: a slimmer rail, so the table uses the width it has. */
+@media (max-width: 767px) {
+  .felt {
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.35),
+      inset 0 0 36px rgba(0, 0, 0, 0.3),
+      0 0 0 1.5px var(--color-brass-deep),
+      0 0 0 9px var(--color-leather),
+      0 0 0 10px #22120c,
+      0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+  .felt-line::before {
+    inset: 6px;
+  }
+
+  /* Your main buttons, always in reach at the bottom of the screen. The chat button keeps its corner. */
+  .phone-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 0.625rem 4.5rem calc(0.625rem + env(safe-area-inset-bottom)) 0.75rem;
+    background: var(--color-smoke-raised);
+    border-top: 1px solid var(--color-leather-lit);
+  }
+  [data-chat-side="left"] .phone-bar {
+    padding-inline: 4.5rem 0.75rem;
+  }
+  /* A row above the buttons, free to run over the chat button's corner. */
+  .phone-bar > .bar-wide {
+    margin-right: -3.75rem;
+  }
+  [data-chat-side="left"] .phone-bar > .bar-wide {
+    margin-inline: -3.75rem 0;
+  }
+}
+
 .card-back {
   background-color: var(--color-leather-lit);
   background-image:

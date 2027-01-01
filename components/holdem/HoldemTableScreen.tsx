@@ -137,7 +137,7 @@ export function HoldemTableScreen({
 
   return (
     <DealProvider value={deal}>
-      <div className="min-h-screen pb-16 md:pb-5">
+      <div className="min-h-screen pb-36 md:pb-5">
         <div inert={showResult || showGameOver}>
           <ScreenHeader title="Texas Hold'em" exit={exit} extra={view.phase === "lobby" ? headerExtra : <HandRankingsButton myCards={myCards} />} />
           {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -156,7 +156,7 @@ export function HoldemTableScreen({
               <main className="mx-auto max-w-6xl space-y-6 pt-3 sm:px-4">
                 <HoldemTable view={view} winningCardIds={winningCardIds} connectedIds={connectedIds} />
                 {view.phase === "betting" && seated && (
-                  <div className="mx-4 rounded-[2rem] bg-smoke-raised p-5 ring-1 ring-leather-lit sm:px-7">
+                  <div className="ring-leather-lit md:mx-4 md:rounded-[2rem] md:bg-smoke-raised md:p-5 md:px-7 md:ring-1">
                     {/* Off your turn (or while dealing) the same controls stay, greyed out, showing what you'd face. */}
                     {legal.isMyTurn && !dealing ? (
                       <HoldemActions key={`${view.version}-${seated.id}`} view={view} legal={legal} actingId={seated.id} onAction={onAction} />

@@ -21,7 +21,7 @@ export function BouillotteLobby({ view, isHost, options, connectedIds, onUpdateS
   const set = onUpdateSettings;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-4 py-8 sm:px-8 lg:grid-cols-[1fr_1fr]">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-10 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[1fr_1fr]">
       <SeatsPanel
         players={players}
         viewerId={view.viewerId}

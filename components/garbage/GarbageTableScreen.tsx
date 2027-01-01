@@ -186,7 +186,7 @@ function RoundOver({ view, canDeal, waitingText, onNext, onClose }: { view: Garb
   const standings = [...view.players].sort((a, b) => r.nextTargets[a.id] - r.nextTargets[b.id]);
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="round-title" className="my-auto w-full max-w-md rounded-[2rem] bg-smoke-raised p-6 shadow-2xl ring-1 ring-leather-lit sm:p-8">
         <h2 id="round-title" className="font-display text-4xl leading-tight font-extrabold text-bone">
           {finishers.length ? `${names(finishers)} cleared the board` : `Round ${r.round} over`}
@@ -235,7 +235,7 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
   const standings = [...view.players].sort((a, b) => (a.id === view.winnerId ? -1 : b.id === view.winnerId ? 1 : a.target - b.target));
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {winner ? says(winner.name, "wins", "win") : "Game over"}

@@ -6,10 +6,12 @@ import clsx from "clsx";
 import type { Card } from "@/types/cards";
 import { isRedSuit, rankName, rankShort, suitName, suitSymbol } from "@/lib/cards";
 
-export type CardSize = "sm" | "md" | "lg";
+export type CardSize = "xs" | "sm" | "md" | "lg";
 export type CardHighlight = "match" | "partial" | null;
 
 const SIZE: Record<CardSize, { box: string; corner: string; pip: string }> = {
+  // Other players' cards on a phone.
+  xs: { box: "w-7 h-10 rounded", corner: "text-[0.625rem]", pip: "text-xs" },
   sm: { box: "w-10 h-14 rounded-md", corner: "text-xs", pip: "text-lg" },
   md: { box: "w-14 h-20 rounded-lg", corner: "text-sm", pip: "text-2xl" },
   lg: { box: "w-20 h-28 rounded-xl", corner: "text-lg", pip: "text-4xl" },
@@ -119,7 +121,7 @@ function CardFace({ card, size, isWild }: { card: Card; size: CardSize; isWild: 
     return (
       <div className="flex size-full flex-col items-center justify-center text-leather">
         <span className={s.pip}>★</span>
-        {size !== "sm" && <span className="font-display text-sm font-bold">Joker</span>}
+        {size !== "sm" && size !== "xs" && <span className="font-display text-sm font-bold">Joker</span>}
       </div>
     );
   }

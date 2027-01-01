@@ -31,7 +31,7 @@ export function GamePicker({ current, people, onPick, onClose }: { current: Game
   }, [onClose]);
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-3 max-md:pb-20 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"

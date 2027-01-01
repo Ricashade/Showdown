@@ -70,10 +70,13 @@ export function HandRankingsButton({ myCards }: { myCards: Card[] | null }) {
         ref={buttonRef}
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-parchment ring-1 ring-leather-lit transition hover:text-bone hover:ring-brass"
+        className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-parchment ring-1 sm:px-4 ring-leather-lit transition hover:text-bone hover:ring-brass"
       >
-        <ListOrdered className="size-4" aria-hidden />
-        Hand rankings
+        <ListOrdered className="size-4 max-sm:hidden" aria-hidden />
+        <span>
+          <span className="max-sm:hidden">Hand </span>
+          <span className="max-sm:capitalize">rankings</span>
+        </span>
       </button>
 
       {open && (

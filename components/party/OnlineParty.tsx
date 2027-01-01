@@ -108,7 +108,7 @@ function PartyScreen({ code, room }: { code: string; room: ReadyRoom<PartyView, 
 
   const chip = "flex min-h-11 items-center gap-2 rounded-full border border-bone/40 px-4 text-sm font-bold text-bone transition hover:border-bone";
   const headerExtra = view.phase === "lobby" && (
-    <>
+    <div className="flex items-center gap-2 max-md:order-last max-md:w-full md:contents">
       {isHost ? (
         <button onClick={() => setDialog("picker")} className={chip}>
           <Shuffle className="size-4" aria-hidden /> Change game
@@ -119,7 +119,7 @@ function PartyScreen({ code, room }: { code: string; room: ReadyRoom<PartyView, 
       <button onClick={() => setDialog("howto")} className={chip}>
         <BookOpen className="size-4" aria-hidden /> Rules &amp; demo
       </button>
-    </>
+    </div>
   );
 
   const postGameActions = (

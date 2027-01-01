@@ -129,7 +129,7 @@ function HandResult({ view, canDeal, hostName, onNext }: { view: BouillotteView;
   }, [canDeal, left]);
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/55 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/55 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <section role="dialog" aria-modal="true" aria-label="Hand result" className="my-auto grid w-full max-w-3xl gap-6 rounded-[2rem] bg-smoke-raised p-6 shadow-2xl ring-1 ring-leather-lit sm:grid-cols-[1fr_auto] sm:p-8">
         <div className="space-y-3">
           {result.pots.map((pot, i) => {
@@ -189,7 +189,7 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Bouillot
   const standings = [...view.players].sort((a, b) => b.chips - a.chips);
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {winner?.name} {winner?.name === "You" ? "win" : "wins"}

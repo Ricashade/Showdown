@@ -34,7 +34,7 @@ export function GameOver({
 
   return (
     <motion.div
-      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >

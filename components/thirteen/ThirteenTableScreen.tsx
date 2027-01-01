@@ -155,7 +155,7 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Thirteen
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? "";
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {name(view.winnerId!)} {name(view.winnerId!) === "You" ? "win" : "wins"}

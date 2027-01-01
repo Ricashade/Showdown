@@ -104,8 +104,8 @@ export function BidBuilder({
   const isLegal = !!selected && legalBids.some((b) => bidsEqual(b, selected));
 
   return (
-    <section aria-label="Your move" className="grid gap-x-6 gap-y-6 md:grid-cols-[1fr_auto]">
-      <div>
+    <section aria-label="Your move" className="grid gap-6 md:grid-cols-[1fr_auto]">
+      <div className="phone-fade">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-display text-xl font-bold text-bone">Your move</h2>
           {minBid && (
@@ -124,7 +124,7 @@ export function BidBuilder({
           </p>
         ) : (
           <>
-            <div role="radiogroup" aria-label="Hand" className="mt-3 flex flex-wrap gap-1">
+            <div role="radiogroup" aria-label="Hand" className="mt-2 grid grid-cols-3 gap-1.5 md:mt-3 md:flex md:flex-wrap md:gap-1">
               {HAND_TYPE_ORDER.filter((t) => !disabledHandTypes.includes(t)).map((t) => {
                 const available = (byType.get(t)?.length ?? 0) > 0;
                 return (
@@ -135,7 +135,7 @@ export function BidBuilder({
                     onClick={() => pickType(t)}
                     disabled={!available}
                     className={clsx(
-                      "min-h-10 rounded-full px-3 text-sm font-bold transition",
+                      "min-h-10 rounded-full px-1 text-sm font-bold transition md:px-3",
                       type === t
                         ? "bg-bone text-smoke"
                         : available
@@ -156,7 +156,7 @@ export function BidBuilder({
 
             {/* Two card pickers sit side by side on wide screens, so the panel keeps one height. */}
             {type && (
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-3 md:mt-4">
                 <RankRow
                   label={PRIMARY_LABEL[type]}
                   choices={primaryChoices(type)}
@@ -180,12 +180,12 @@ export function BidBuilder({
       </div>
 
       {/* Committing: place the bid you built, or the one bold element, calling BS. */}
-      <div className="flex flex-col items-center justify-center gap-4 md:border-l md:border-leather-lit md:pl-6">
+      <div className="phone-bar flex items-center justify-center gap-3 md:flex-col md:gap-4 md:border-l md:border-leather-lit md:pl-6">
         {legalBids.length > 0 && (
           <button
             onClick={() => selected && onBid(selected)}
             disabled={!isLegal}
-            className="min-h-12 w-full rounded-full bg-brass px-6 font-display text-2xl font-bold whitespace-nowrap text-smoke transition hover:bg-brass-lit disabled:opacity-40"
+            className="min-h-13 flex-1 rounded-full bg-brass px-4 font-display text-2xl font-bold whitespace-nowrap text-smoke transition hover:bg-brass-lit disabled:opacity-40 md:min-h-12 md:w-full md:flex-none md:px-6"
           >
             Place bid
           </button>
@@ -193,9 +193,9 @@ export function BidBuilder({
         <button
           onClick={onCallBS}
           disabled={!canCallBS}
-          className="poker-chip relative grid size-32 place-items-center rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5"
+          className="poker-chip relative -my-4 grid size-20 shrink-0 place-items-center rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition md:my-0 md:size-32 md:shadow-[0_10px_30px_rgba(0,0,0,0.5)] enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5"
         >
-          <span className={clsx("relative font-display text-4xl leading-none font-extrabold", canCallBS ? "text-bone" : "text-ash")}>
+          <span className={clsx("relative font-display text-xl leading-none font-extrabold md:text-4xl", canCallBS ? "text-bone" : "text-ash")}>
             Call BS
           </span>
         </button>
@@ -218,9 +218,9 @@ function RankRow({
   onPick: (r: Rank) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label}>
+    <div role="radiogroup" aria-label={label} className="w-full md:w-auto">
       <div className="mb-1.5 text-sm text-ash">{label}</div>
-      <div className="flex flex-wrap gap-1.5 lg:gap-1">
+      <div className="grid grid-cols-7 gap-1.5 md:flex md:flex-wrap lg:gap-1">
         {choices.map((r) => {
           const enabled = isEnabled(r);
           const on = selected === r;
@@ -233,7 +233,7 @@ function RankRow({
               onClick={() => onPick(r)}
               disabled={!enabled}
               className={clsx(
-                "h-12 w-9 rounded-md font-display text-lg font-extrabold transition lg:h-11 lg:w-7",
+                "h-11 rounded-md font-display text-lg font-extrabold transition md:h-12 md:w-9 lg:h-11 lg:w-7",
                 on
                   ? "-translate-y-1 bg-bone text-smoke shadow-[0_6px_0_var(--color-brass)]"
                   : enabled

@@ -7,6 +7,7 @@ import { bidLabel } from "@/lib/bs-poker-engine";
 import { isWildCard } from "@/lib/bs-poker-engine";
 import { tableSlot } from "@/lib/deal-plan";
 import { BurnPile, DealtCard, DeckPile } from "@/components/table/deal";
+import { phoneRows } from "@/components/table/phone";
 import { PlayerSeat, wildLabel, type SeatHighlights } from "./PlayerSeat";
 
 interface GameTableProps {
@@ -26,7 +27,7 @@ export function GameTable({ view, highlights, connectedIds }: GameTableProps) {
   const ordered = seatOrder(view.players, view.viewerId);
   const revealing = view.phase !== "bidding";
 
-  const seat = (p: PublicPlayer, size: "sm" | "md") => (
+  const seat = (p: PublicPlayer, size: "xs" | "sm" | "md", beside = false) => (
     <PlayerSeat
       player={p}
       round={view.round}
@@ -36,6 +37,7 @@ export function GameTable({ view, highlights, connectedIds }: GameTableProps) {
       highlights={highlights}
       dimUnmatched={revealing}
       cardSize={size}
+      beside={beside}
       disconnected={!!connectedIds && !connectedIds.has(p.id)}
     />
   );
@@ -67,31 +69,26 @@ export function GameTable({ view, highlights, connectedIds }: GameTableProps) {
         </ul>
       </div>
 
-      {/* Phone: the felt holds the bid; seats line up below it. */}
-      <div className="space-y-6 md:hidden">
-        <div className="felt mx-8 rounded-[2rem] px-5 py-8">
-          <TableCenter view={view} highlights={highlights} />
-        </div>
-        <ul className="flex flex-wrap justify-center gap-x-3 gap-y-5">
-          {ordered.map((p) => (
-            <li key={p.id}>{seat(p, "sm")}</li>
+      {/* Phone: everyone else in a row, the felt with the bid, then your own hand. */}
+      <div className="isolate space-y-4 md:hidden">
+        <ul className="mx-auto flex flex-wrap justify-center gap-x-1.5 gap-y-2" style={phoneRows(ordered.length - (view.viewerId ? 1 : 0))}>
+          {ordered.slice(view.viewerId ? 1 : 0).map((p) => (
+            <li key={p.id}>{seat(p, "xs")}</li>
           ))}
         </ul>
+        <div className="felt mx-5 rounded-[1.75rem] px-3 py-3">
+          <PhoneCenter view={view} highlights={highlights} />
+        </div>
+        {view.viewerId && <div className="sticky bottom-20 z-10 flex justify-center">{seat(ordered[0], ordered[0].cardCount > 5 ? "sm" : "md", true)}</div>}
       </div>
     </section>
   );
 }
 
-/** The dealer's spot: deck, the 5 shared face-up cards, and the burn pile. */
-function TableCards({ view, highlights }: { view: BsPokerView; highlights: SeatHighlights | null }) {
-  if (view.tableCards.length === 0) return null;
+function SharedCards({ view, highlights }: { view: BsPokerView; highlights: SeatHighlights | null }) {
   const dim = !!highlights && highlights.cardIds.size > 0;
   return (
-    <div className="grid grid-cols-2 items-start justify-items-center gap-x-6 gap-y-3 sm:flex sm:gap-4">
-      <div className="justify-self-end sm:order-1">
-        <DeckPile />
-      </div>
-      <ul aria-label="Table cards" className="col-span-2 row-start-1 flex gap-1.5 sm:order-2">
+    <ul aria-label="Table cards" className="flex gap-1.5">
       {view.tableCards.map((c, i) => {
         const hit = highlights?.cardIds.has(c.id);
         const wild = highlights?.wilds.get(c.id);
@@ -110,8 +107,43 @@ function TableCards({ view, highlights }: { view: BsPokerView; highlights: SeatH
           </li>
         );
       })}
-      </ul>
-      <div className="justify-self-start sm:order-3">
+    </ul>
+  );
+}
+
+/** The dealer's spot: deck, the 5 shared face-up cards, and the burn pile. */
+function TableCards({ view, highlights }: { view: BsPokerView; highlights: SeatHighlights | null }) {
+  if (view.tableCards.length === 0) return null;
+  return (
+    <div className="flex items-start gap-4">
+      <DeckPile />
+      <SharedCards view={view} highlights={highlights} />
+      <BurnPile count={view.burnCount} round={view.round} />
+    </div>
+  );
+}
+
+const nameOf = (view: BsPokerView, id: string) => view.players.find((p) => p.id === id)?.name ?? "";
+
+/** The same felt on a phone: the bid sits between the deck and the burn pile. */
+function PhoneCenter({ view, highlights }: { view: BsPokerView; highlights: SeatHighlights | null }) {
+  const bid = view.currentBid;
+  const before = view.phase === "bidding" ? view.bidHistory.at(-2) : undefined;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <SharedCards view={view} highlights={highlights} />
+      <div className="grid w-full grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2">
+        <DeckPile />
+        <div className="flex min-h-24 flex-col items-center justify-center text-center">
+          <p className="font-display text-3xl leading-[1.05] font-extrabold text-balance text-bone">{bid ? bidLabel(bid.bid) : "No bids yet"}</p>
+          {bid && <p className="mt-1 text-sm text-bone">bid by {nameOf(view, bid.playerId)}</p>}
+          {before && (
+            <p className="text-xs text-bone">
+              {nameOf(view, before.playerId)}: {bidLabel(before.bid)}
+            </p>
+          )}
+          {!bid && <p className="mt-1 text-sm text-bone">Round {view.round}</p>}
+        </div>
         <BurnPile count={view.burnCount} round={view.round} />
       </div>
     </div>
@@ -120,7 +152,6 @@ function TableCards({ view, highlights }: { view: BsPokerView; highlights: SeatH
 
 function TableCenter({ view, highlights }: { view: BsPokerView; highlights: SeatHighlights | null }) {
   const bid = view.currentBid;
-  const name = (id: string | null | undefined) => view.players.find((p) => p.id === id)?.name ?? "";
   const earlier = view.bidHistory.slice(0, -1).slice(-3).reverse();
 
   return (
@@ -141,7 +172,7 @@ function TableCenter({ view, highlights }: { view: BsPokerView; highlights: Seat
               {bidLabel(bid.bid)}
             </p>
             <p className="mt-2 text-base text-bone">
-              bid by {name(bid.playerId)}
+              bid by {nameOf(view, bid.playerId)}
             </p>
           </motion.div>
         ) : (
@@ -155,7 +186,7 @@ function TableCenter({ view, highlights }: { view: BsPokerView; highlights: Seat
         <ol aria-label="Earlier bids this round" className="mt-4 space-y-0.5 text-sm text-bone">
           {earlier.map((e, i) => (
             <li key={view.bidHistory.length - 1 - i}>
-              {name(e.playerId)}: {bidLabel(e.bid)}
+              {nameOf(view, e.playerId)}: {bidLabel(e.bid)}
             </li>
           ))}
         </ol>
