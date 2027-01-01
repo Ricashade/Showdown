@@ -287,44 +287,31 @@ function mediumBot(obs: BsObservation, rng: () => number): BsPokerAction {
 }
 
 // ---------------------------------------------------------------------------
-// Hard: think about what the next player will make of it
+// Hard: play the rest of the round out in its head
 // ---------------------------------------------------------------------------
 
 /** How Hard plays. Tuned by playing thousands of games (see tests/bot-calibration.test.ts). */
 export const HARD = {
-  /** Hands the next player might hold, tables dealt around each, and tables dealt the way they'd imagine it. */
-  hands: 28,
-  truths: 16,
-  beliefs: 28,
+  /** Deals it imagines, and tables each imagined player then weighs their own bids against. */
+  worlds: 90,
+  beliefs: 16,
   /** How much a bidder is trusted to hold a card of the rank they bid. */
-  trust: 0.45,
-  /** How sharply the next player is expected to weigh a call against a raise. */
+  trust: 0.35,
+  /** How sharply people are expected to weigh a call against a raise. */
   sharpness: 0.09,
-  /** Worth, to whoever raises, of having got the bid past them (0–1): a floor, plus more the better their options. */
-  raiseFloor: 0.1,
+  /** What raising is worth to them (0–1): a floor, plus more the better their best raise. */
+  raiseFloor: 0.25,
   raiseScale: 0.6,
-  /** Chance of surviving once the next player raises, before counting how squeezed they were. */
-  surviveRaise: 0.5,
-  squeeze: 0.35,
-  /** How much of that danger is left with each extra player who might take the fall first. */
-  company: 0.8,
+  /** People raise to hands they believe in at least this much. */
+  confident: 0.6,
   /**
    * How far it strays from the single best bid, so it can't be read, and how far at most: a bid worse
    * than `reach` is a blunder, not a bluff. Wilder one on one, tighter at a full table, where
    * a loose bid has more people waiting to call it.
    */
   duel: { spread: 0.22, reach: 0.32 },
-  table: { spread: 0.08, reach: 0.2 },
+  table: { spread: 0.03, reach: 0.12 },
 };
-
-/** Cards it can't see, and how many each opponent holds, the next player first. */
-function hiddenCards(obs: BsObservation) {
-  const known = new Set([...obs.myHand, ...obs.tableCards].map((c) => c.id));
-  const unseen = createDeck(obs.lobbySettings.includeJokers).filter((c) => !known.has(c.id));
-  const opponents = obs.totalCardsPerPlayer.filter((p) => p.id !== obs.myId);
-  const next = opponents.find((p) => p.id === obs.nextPlayerId) ?? opponents[0];
-  return { unseen, next, others: opponents.filter((p) => p !== next) };
-}
 
 const logistic = (x: number) => 1 / (1 + Math.exp(-x));
 
@@ -332,24 +319,57 @@ interface Read {
   bid: Bid;
   /** Chance the hand is really there. */
   truth: number;
-  /** Chance the next player calls it. */
-  called: number;
   /** Chance of getting through the round unhurt after bidding it. */
   value: number;
 }
 
+/** One player's view of the ladder: how likely each bid looks to them, and what they'd raise to. */
+interface Outlook {
+  belief: Float32Array;
+  /** The most believable bid above each one. */
+  above: Float32Array;
+  /** What they'd raise to from each bid: the lowest and the highest they're confident in. */
+  step: Int16Array;
+  jump: Int16Array;
+}
+
+function outlook(belief: Float32Array, confident: number): Outlook {
+  const n = belief.length;
+  const o: Outlook = { belief, above: new Float32Array(n), step: new Int16Array(n), jump: new Int16Array(n) };
+  let best = -1;
+  let low = -1;
+  let high = -1;
+  for (let i = n - 1; i >= 0; i--) {
+    o.above[i] = best < 0 ? 0 : belief[best];
+    o.step[i] = low < 0 ? best : low;
+    o.jump[i] = high < 0 ? best : high;
+    if (best < 0 || belief[i] >= belief[best]) best = i;
+    if (belief[i] >= confident) {
+      low = i;
+      if (high < 0) high = i;
+    }
+  }
+  return o;
+}
+
 /**
- * Every legal bid, weighed by what happens next: would the next player believe it, is it true if
- * they don't, and how stuck are they if they do? A bluff nobody dares call scores as well as the truth.
+ * Every legal bid, weighed by playing the round out from there over and over: would the next player
+ * believe it, where would the bidding go if they raise, and who ends up caught? A bluff nobody
+ * dares call comes out as good as the truth.
  */
 export function readBids(obs: BsObservation, rng: () => number, h: typeof HARD = HARD): { reads: Read[]; current: number } {
-  const { unseen, next, others } = hiddenCards(obs);
   const bids = obs.legalBids;
+  const n = bids.length;
+  const known = new Set([...obs.myHand, ...obs.tableCards].map((c) => c.id));
+  const deck = createDeck(obs.lobbySettings.includeJokers).filter((c) => !known.has(c.id));
+  const me = obs.totalCardsPerPlayer.findIndex((p) => p.id === obs.myId);
+  // Everyone else, in the order they'll act.
+  const opponents = [...obs.totalCardsPerPlayer.slice(me + 1), ...obs.totalCardsPerPlayer.slice(0, me)];
+  const allHidden = obs.totalCardsPerPlayer.reduce((sum, p) => sum + p.cardCount, 0);
   const hints = new Map(obs.bidHistoryThisRound.filter((e) => e.playerId !== obs.myId).map((e) => [e.playerId, bidKeyRank(e.bid)]));
-  const totals = bids.map(() => ({ truth: 0, called: 0, value: 0 }));
-  let current = 0;
+  const settings = obs.lobbySettings;
+  const allowed = bids.map((b) => !obs.disabledHandTypes.includes(b.type));
 
-  const deck = unseen.slice();
   let left = deck.length;
   const draw = (index: number) => {
     const card = deck[index];
@@ -363,65 +383,86 @@ export function readBids(obs: BsObservation, rng: () => number, h: typeof HARD =
     const rank = hints.get(id);
     if (rank !== undefined && count > 0 && rng() < h.trust) {
       const matches: number[] = [];
-      for (let k = 0; k < left; k++) if (deck[k].kind === "standard" && (deck[k] as StandardCard).rank === rank) matches.push(k);
+      for (let k = 0; k < left; k++) if ((deck[k] as Partial<StandardCard>).rank === rank) matches.push(k);
       if (matches.length) hand.push(draw(matches[Math.floor(rng() * matches.length)]));
     }
     while (hand.length < count && left > 0) hand.push(draw(Math.floor(rng() * left)));
     return hand;
   };
-  const mine = [...obs.myHand, ...obs.tableCards];
-  const hiddenFromNext = obs.myHand.length + others.reduce((n, p) => n + p.cardCount, 0);
 
-  for (let n = 0; n < h.hands; n++) {
-    left = deck.length;
-    const theirs = dealTo(next.id, next.cardCount);
-    const afterNext = left;
-    // What's really out there if they hold this…
-    const truths: PoolTally[] = [];
-    for (let k = 0; k < (others.length ? h.truths : 1); k++) {
-      left = afterNext;
-      const rest = others.flatMap((p) => dealTo(p.id, p.cardCount));
-      truths.push(tallyPool([...mine, ...theirs, ...rest], obs.lobbySettings));
-    }
-    // …and what it looks like from their chair: this bot's own cards are hidden too.
-    left = afterNext;
-    const cloud = [...deck.slice(0, left), ...obs.myHand];
-    const beliefs: PoolTally[] = [];
+  /** How the ladder looks to someone holding these cards: everything else is a guess. */
+  const lookFrom = (hand: Card[]): Outlook => {
+    const belief = new Float32Array(n);
+    const held = new Set(hand);
+    const cloud = [...deck, ...obs.myHand].filter((c) => !held.has(c));
+    const unknown = Math.min(cloud.length, allHidden - hand.length);
     for (let k = 0; k < h.beliefs; k++) {
-      const pool = [...obs.tableCards, ...theirs];
-      for (let c = 0; c < hiddenFromNext && c < cloud.length; c++) {
+      for (let c = 0; c < unknown; c++) {
         const j = c + Math.floor(rng() * (cloud.length - c));
-        [cloud[c], cloud[j]] = [cloud[j], cloud[c]];
-        pool.push(cloud[c]);
+        const swap = cloud[c];
+        cloud[c] = cloud[j];
+        cloud[j] = swap;
       }
-      beliefs.push(tallyPool(pool, obs.lobbySettings));
+      const t = tallyPool([...obs.tableCards, ...hand, ...cloud.slice(0, unknown)], settings);
+      for (let i = 0; i < n; i++) if (allowed[i] && bidInTally(bids[i], t)) belief[i] += 1 / h.beliefs;
     }
+    return outlook(belief, h.confident);
+  };
 
-    if (obs.currentBid) current += probabilityIn(obs.currentBid.bid, truths, obs);
-    // From the top of the ladder down, so each bid knows the best raise left above it.
-    let bestAbove = 0;
-    for (let i = bids.length - 1; i >= 0; i--) {
-      const belief = probabilityIn(bids[i], beliefs, obs);
-      const truth = probabilityIn(bids[i], truths, obs);
-      const raise = h.raiseFloor + h.raiseScale * bestAbove;
-      const called = i === bids.length - 1 ? 1 : logistic((1 - belief - raise) / h.sharpness);
-      // With more players at the table, somebody else may well take the fall first.
-      const exposed = (1 - h.surviveRaise - h.squeeze * (1 - bestAbove)) * Math.pow(h.company, others.length);
-      totals[i].truth += truth;
-      totals[i].called += called;
-      totals[i].value += called * truth + (1 - called) * (1 - exposed);
-      if (belief > bestAbove) bestAbove = belief;
+  const worlds: { truths: Uint8Array; looks: Outlook[] }[] = [];
+  const truth = new Float32Array(n);
+  let current = 0;
+  for (let w = 0; w < h.worlds; w++) {
+    left = deck.length;
+    const hands = opponents.map((p) => dealTo(p.id, p.cardCount));
+    const t = tallyPool([...obs.myHand, ...obs.tableCards, ...hands.flat()], settings);
+    if (obs.currentBid && bidInTally(obs.currentBid.bid, t)) current++;
+    const truths = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (allowed[i] && bidInTally(bids[i], t)) {
+        truths[i] = 1;
+        truth[i] += 1 / h.worlds;
+      }
     }
+    worlds.push({ truths, looks: hands.map(lookFrom) });
   }
-  const share = (x: number) => x / h.hands;
-  return { reads: bids.map((bid, i) => ({ bid, truth: share(totals[i].truth), called: share(totals[i].called), value: share(totals[i].value) })), current: share(current) };
+
+  const mine = outlook(truth, h.confident);
+  const callChance = (o: Outlook, i: number) => (i === n - 1 ? 1 : logistic((1 - o.belief[i] - h.raiseFloor - h.raiseScale * o.above[i]) / h.sharpness));
+  const raiseFrom = (o: Outlook, i: number) => (rng() < 0.4 ? o.step[i] : o.jump[i]);
+  const seats = opponents.length + 1;
+  const reads = bids.map((bid, start): Read => {
+    let unhurt = 0;
+    for (const { truths, looks } of worlds) {
+      // The next player's answer, weighed both ways…
+      const called = callChance(looks[0], start);
+      unhurt += called * truths[start];
+      if (called > 0.995) continue;
+      // …and if they raise, on round the table until somebody calls. Seat 0 is this bot.
+      let at = raiseFrom(looks[0], start);
+      let bidder = 1;
+      let loser = -1;
+      while (loser < 0) {
+        const turn = (bidder + 1) % seats;
+        const view = turn === 0 ? mine : looks[turn - 1];
+        if (rng() < callChance(view, at)) loser = truths[at] ? turn : bidder;
+        else {
+          at = raiseFrom(view, at);
+          bidder = turn;
+        }
+      }
+      if (loser !== 0) unhurt += 1 - called;
+    }
+    return { bid, truth: truth[start], value: unhurt / h.worlds };
+  });
+  return { reads, current: current / h.worlds };
 }
 
 function hardBot(obs: BsObservation, rng: () => number): BsPokerAction {
   if (obs.legalBids.length === 0) return callBS(obs);
   const { reads, current } = readBids(obs, rng);
   const best = reads.reduce((a, b) => (b.value > a.value ? b : a));
-  // Calling works out whenever the hand isn't there. Anything worse than that, and it calls.
+  // Calling works out whenever the hand isn't there. If no bid beats that, it calls.
   if (obs.currentBid && obs.canCallBS && 1 - current > best.value) return callBS(obs);
   const { spread, reach } = obs.totalCardsPerPlayer.length === 2 ? HARD.duel : HARD.table;
   // Pick a kind of hand, then one of them, leaning toward the best: truth and bluff alike, so it can't be read.
