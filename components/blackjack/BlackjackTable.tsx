@@ -43,7 +43,7 @@ export function BlackjackTable({ view, connectedIds }: BlackjackTableProps) {
       <Dealer view={view} delayFor={(i) => (i < 2 ? dealOrder(dealtIn.length, i) : 0)} />
 
       <div aria-hidden className={clsx("mt-2 text-center font-display text-bone md:mt-3", view.players.length > 5 && "max-md:hidden")}>
-        <p className="text-lg leading-tight font-extrabold md:text-3xl">Blackjack pays 3 to 2</p>
+        <p className="text-lg max-md:leading-tight font-extrabold md:text-3xl">Blackjack pays 3 to 2</p>
         <p className="text-xs font-bold md:text-base">Dealer hits soft 17 · Insurance pays 2 to 1</p>
       </div>
 

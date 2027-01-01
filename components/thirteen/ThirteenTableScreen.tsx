@@ -117,7 +117,7 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
                     )}
                   </AnimatePresence>
                   </div>
-                  <p className="min-h-7 font-display text-xl leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
+                  <p className="min-h-7 font-display text-xl max-md:leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
                 </div>
                 <div className="flex gap-2">
                   <button

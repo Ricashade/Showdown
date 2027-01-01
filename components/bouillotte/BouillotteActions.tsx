@@ -24,7 +24,7 @@ export function BouillotteActions({ view, legal, actingId, onAction, disabled = 
         <button onClick={() => onAction({ type: "CARRE", playerId: actingId, post: false })} className="min-h-12 rounded-full border-2 border-bone/60 px-4 font-display text-xl font-bold text-bone md:px-6 hover:border-bone">
           No carré
         </button>
-        <button onClick={() => onAction({ type: "CARRE", playerId: actingId, post: true })} className="min-h-12 rounded-full bg-brass px-3 font-display text-xl leading-tight font-bold text-smoke max-md:flex-1 md:px-6 hover:bg-brass-lit">
+        <button onClick={() => onAction({ type: "CARRE", playerId: actingId, post: true })} className="min-h-12 rounded-full bg-brass px-3 font-display text-xl max-md:leading-tight font-bold text-smoke max-md:flex-1 md:px-6 hover:bg-brass-lit">
           Post a carré of {chips(legal.carre.amount)}
         </button>
       </section>

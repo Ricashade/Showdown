@@ -60,7 +60,7 @@ export function BouillotteTableScreen({ view, actingId, isHost, onAction, onStar
             view.phase === "lobby"
               ? headerExtra
               : prompt && (
-                  <p aria-live="polite" className="font-display text-xl leading-tight font-bold text-bone max-md:order-last max-md:w-full max-md:text-center md:text-2xl">
+                  <p aria-live="polite" className="font-display text-xl max-md:leading-tight font-bold text-bone max-md:order-last max-md:w-full max-md:text-center md:text-2xl">
                     {prompt}
                   </p>
                 )

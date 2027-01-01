@@ -92,7 +92,7 @@ export function BetControls({
       {allIn ? `${raise!.allInWord} ${chips(raise!.max - raise!.myBet)}` : `${raise!.verb} ${chips(to - base)}`}
     </button>
   );
-  const big = "min-h-12 rounded-full px-2 font-display text-xl leading-[1.05] font-bold max-md:flex-1 md:px-6 md:text-2xl";
+  const big = "min-h-12 rounded-full px-2 font-display text-xl max-md:leading-[1.05] font-bold max-md:flex-1 md:px-6 md:text-2xl";
 
   return (
     // On a phone this is the bar at the bottom: how much on one row, the decision under it.

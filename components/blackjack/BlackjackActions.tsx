@@ -145,7 +145,7 @@ export function PlayPanel({ view, legal, actingId, onAction }: ActionsProps) {
   const me = view.players.find((p) => p.id === actingId)!;
   // Off your turn (shown greyed out) the current hand may be someone else's: fall back to your first.
   const hand = me.hands[view.currentHand] ?? me.hands[0];
-  const btn = "min-h-12 rounded-full px-1 font-display text-xl leading-[1.05] font-bold transition disabled:opacity-35 max-md:flex-1 md:min-h-14 md:px-7 md:text-2xl";
+  const btn = "min-h-12 rounded-full px-1 font-display text-xl max-md:leading-[1.05] font-bold transition disabled:opacity-35 max-md:flex-1 md:min-h-14 md:px-7 md:text-2xl";
   return (
     <section aria-label="Your move">
       <h2 className="font-display text-xl font-bold text-bone max-md:hidden">

@@ -111,7 +111,7 @@ export function Segmented<T extends string>({
           disabled={disabled}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "min-h-10 rounded-full px-1.5 text-sm leading-tight font-bold transition sm:px-3",
+            "min-h-10 rounded-full px-1.5 text-sm max-md:leading-tight font-bold transition sm:px-3",
             value === o.value ? "bg-brass text-smoke" : "text-parchment hover:text-bone",
           )}
         >

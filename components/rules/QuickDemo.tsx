@@ -75,7 +75,7 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
       </p>
       <div aria-live="polite">
         <h1 className="mt-1 font-display text-3xl font-extrabold md:text-5xl text-bone">{captions[step].title}</h1>
-        <p className="mt-1 min-h-24 max-w-2xl text-base leading-snug text-parchment md:mt-2 md:min-h-14 md:text-lg">{captions[step].body}</p>
+        <p className="mt-1 min-h-24 max-w-2xl text-base max-md:leading-snug text-parchment md:mt-2 md:min-h-14 md:text-lg">{captions[step].body}</p>
       </div>
 
       {/* The table */}

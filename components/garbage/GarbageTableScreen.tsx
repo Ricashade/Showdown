@@ -125,7 +125,7 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
             />
           ) : (
             <main className="mx-auto max-w-6xl space-y-3 sm:px-4 md:space-y-5 md:pt-6">
-              <p className="text-center font-display text-base leading-5 font-bold text-bone max-md:flex max-md:min-h-10 max-md:items-center max-md:justify-center max-md:px-3 md:min-h-8 md:text-2xl">
+              <p className="text-center font-display text-base max-md:leading-5 font-bold text-bone max-md:flex max-md:min-h-10 max-md:items-center max-md:justify-center max-md:px-3 md:min-h-8 md:text-2xl">
                 {prompt}
               </p>
               {view.phase === "reveal" && (

@@ -98,7 +98,7 @@ export function GoFishTable({ view, focusId, legal, actingId, onAction, connecte
             <button
               onClick={() => ready && onAction({ type: "ASK", playerId: actingId!, targetId: target!, rank: rank! })}
               disabled={!ready}
-              className="min-h-12 rounded-full bg-brass px-3 font-display text-xl leading-tight font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40 max-md:w-full md:px-8 md:text-2xl"
+              className="min-h-12 rounded-full bg-brass px-3 font-display text-xl max-md:leading-tight font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40 max-md:w-full md:px-8 md:text-2xl"
             >
               {target && rank !== null ? `Ask ${name(target)} for ${plural(rank)}` : !target ? "Pick who to ask" : "Pick a rank from your hand"}
             </button>

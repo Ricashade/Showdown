@@ -103,7 +103,7 @@ function Seat({ seat, view, disconnected }: { seat: ThirteenPublicSeat; view: Th
         <span className="truncate">{player?.name}</span>
       </p>
       <p className="flex items-baseline gap-1 text-xs text-bone md:gap-2 md:text-sm">
-        <span className="font-display text-lg leading-none md:text-xl font-bold tabular-nums">{seat.count}</span>
+        <span className="font-display text-lg max-md:leading-none md:text-xl font-bold tabular-nums">{seat.count}</span>
         <span className={clsx((seat.passed || disconnected) && "max-md:hidden")}>{seat.count === 1 ? "card" : "cards"}</span>
         {seat.passed && (
           <span className="text-ash">

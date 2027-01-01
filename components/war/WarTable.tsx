@@ -96,7 +96,7 @@ export function WarTable({ view, leftId, speed, connectedIds }: WarTableProps) {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ type: "spring", stiffness: 400, damping: 18 }}
-              className="rounded-full bg-chip px-4 py-1.5 text-center font-display text-2xl leading-tight font-extrabold text-bone shadow-[0_0_30px_rgba(200,16,46,0.6)] md:px-6 md:text-3xl"
+              className="rounded-full bg-chip px-4 py-1.5 text-center font-display text-2xl max-md:leading-tight font-extrabold text-bone shadow-[0_0_30px_rgba(200,16,46,0.6)] md:px-6 md:text-3xl"
             >
               {view.wars > 1 ? `${view.wars === 2 ? "Double" : "Triple"} WAR!` : "WAR!"} {atStake} cards at stake
             </motion.p>

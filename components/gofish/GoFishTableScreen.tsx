@@ -72,14 +72,14 @@ export function GoFishTableScreen({ view, actingId, isHost, onAction, onStartGam
                   <div className="min-h-9 md:min-h-7">
                   <AnimatePresence mode="wait">
                     {lastAsk && (
-                      <motion.p key={lastAsk.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-sm leading-tight text-parchment md:text-lg">
+                      <motion.p key={lastAsk.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-sm max-md:leading-tight text-parchment md:text-lg">
                         {describeEvent(lastAsk, name)}
                         {latest && latest.kind === "book" && <span className="ml-2 font-bold text-brass-lit">{describeEvent(latest, name)}</span>}
                       </motion.p>
                     )}
                   </AnimatePresence>
                   </div>
-                  <p className="min-h-7 font-display text-xl leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
+                  <p className="min-h-7 font-display text-xl max-md:leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
                 </div>
                 <button
                   onClick={() => setShowLog(true)}
