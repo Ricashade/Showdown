@@ -61,20 +61,20 @@ export function BettingPanel({ view, legal, actingId, onAction }: ActionsProps) 
   const ok = amount >= MIN_BET && amount <= legal.maxBet;
 
   return (
-    <section aria-label="Your bet" className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-      <div>
-        <h2 className="font-display text-xl font-bold text-bone">Place your bet</h2>
-        <div className="mt-2.5 flex flex-wrap items-center gap-3" role="group" aria-label="Add chips">
+    <section aria-label="Your bet" className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2.5 md:gap-y-6">
+      <div className="bar-wide max-md:w-full max-md:flex-auto">
+        <h2 className="max-md:hidden font-display text-xl font-bold text-bone">Place your bet</h2>
+        <div className="flex flex-wrap items-center gap-2.5 md:mt-2.5 md:gap-3" role="group" aria-label="Add chips">
           {CHIP_VALUES.map((v) => (
             <button
               key={v}
               onClick={() => add(v)}
               disabled={amount + v > legal.maxBet}
               aria-label={`Add ${v}`}
-              className="bet-chip relative grid size-16 place-items-center rounded-full shadow-[0_6px_16px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5"
+              className="bet-chip relative grid size-13 place-items-center md:size-16 rounded-full shadow-[0_6px_16px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5"
               style={{ "--chip-face": CHIP_FACE[v] } as React.CSSProperties}
             >
-              <span className="relative font-display text-xl font-extrabold text-bone">{v}</span>
+              <span className="relative font-display text-lg font-extrabold text-bone md:text-xl">{v}</span>
             </button>
           ))}
           <button
@@ -86,21 +86,21 @@ export function BettingPanel({ view, legal, actingId, onAction }: ActionsProps) 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <output aria-live="polite" className="min-w-24 font-display text-4xl font-extrabold text-bone tabular-nums">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-md:w-full md:gap-3">
+        <output aria-live="polite" className="min-w-14 font-display text-3xl font-extrabold text-bone tabular-nums md:min-w-24 md:text-4xl">
           {chips(amount)}
         </output>
         <button
           onClick={() => setAmount(0)}
           disabled={amount === 0}
-          className="min-h-12 rounded-full border-2 border-bone/60 px-5 font-display text-xl font-bold text-bone hover:border-bone disabled:opacity-40"
+          className="min-h-12 rounded-full border-2 border-bone/60 px-4 font-display text-xl md:px-5 font-bold text-bone hover:border-bone disabled:opacity-40"
         >
           Clear
         </button>
         <button
           onClick={() => onAction({ type: "PLACE_BET", playerId: actingId, amount })}
           disabled={!ok || amount === placed}
-          className="min-h-12 rounded-full bg-brass px-7 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-40"
+          className="min-h-12 rounded-full bg-brass px-3 font-display text-2xl font-bold text-smoke max-md:flex-1 md:px-7 transition hover:bg-brass-lit disabled:opacity-40"
         >
           {placed > 0 ? "Change bet" : "Place bet"}
         </button>
@@ -123,16 +123,16 @@ export function InsurancePanel({ legal, actingId, onAction }: Omit<ActionsProps,
     <section aria-label="Insurance">
       <h2 className="font-display text-xl font-bold text-bone">Insurance?</h2>
       <p className="mt-1 text-base text-parchment">Costs {chips(cost)}, pays {chips(cost * 2)} if the dealer has blackjack.</p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-2 flex gap-2 md:mt-4 md:flex-wrap">
         <button
           onClick={() => onAction({ type: "INSURANCE", playerId: actingId, take: true })}
-          className="min-h-12 rounded-full bg-bone px-6 font-display text-2xl font-bold text-smoke hover:bg-parchment"
+          className="min-h-12 rounded-full bg-bone px-3 font-display text-xl max-md:flex-1 md:px-6 md:text-2xl font-bold text-smoke hover:bg-parchment"
         >
           Take insurance
         </button>
         <button
           onClick={() => onAction({ type: "INSURANCE", playerId: actingId, take: false })}
-          className="min-h-12 rounded-full border-2 border-bone/60 px-6 font-display text-2xl font-bold text-bone hover:border-bone"
+          className="min-h-12 rounded-full border-2 border-bone/60 px-3 font-display text-xl max-md:flex-1 md:px-6 md:text-2xl font-bold text-bone hover:border-bone"
         >
           No insurance
         </button>
@@ -145,14 +145,14 @@ export function PlayPanel({ view, legal, actingId, onAction }: ActionsProps) {
   const me = view.players.find((p) => p.id === actingId)!;
   // Off your turn (shown greyed out) the current hand may be someone else's: fall back to your first.
   const hand = me.hands[view.currentHand] ?? me.hands[0];
-  const btn = "min-h-14 rounded-full px-7 font-display text-2xl font-bold transition disabled:opacity-35";
+  const btn = "min-h-12 rounded-full px-1 font-display text-xl max-md:leading-[1.05] font-bold transition disabled:opacity-35 max-md:flex-1 md:min-h-14 md:px-7 md:text-2xl";
   return (
     <section aria-label="Your move">
-      <h2 className="font-display text-xl font-bold text-bone">
+      <h2 className="font-display text-xl font-bold text-bone max-md:hidden">
         Your move
         {me.hands.length > 1 && <span className="ml-3 text-base text-parchment">Hand {view.currentHand + 1} of {me.hands.length}</span>}
       </h2>
-      <div className="mt-2.5 flex flex-wrap gap-2">
+      <div className="flex gap-2 md:mt-2.5 md:flex-wrap">
         <button onClick={() => onAction({ type: "HIT", playerId: actingId })} className={clsx(btn, "bg-brass text-smoke hover:bg-brass-lit")}>
           Hit
         </button>

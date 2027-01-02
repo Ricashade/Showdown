@@ -2,9 +2,10 @@
  * Rummy bots. Everything here works from a `RummyObservation`: the bot's own hand, the table
  * melds, the discard pile, and what others have picked up. Never anyone else's hand.
  */
-import type { Card } from "@/types/cards";
+import type { Card, StandardCard } from "@/types/cards";
 import type { BotDifficulty } from "@/types/game";
 import type { Meld, RummyAction, RummySettings } from "@/types/rummy";
+import { createDeck } from "@/lib/cards";
 import { getRummyLegal, type RummyLegal, type RummyView } from "@/lib/rummy-engine";
 import { cardPoints, findMelds, handPoints, isPlayable, layOffShape, validateMeld } from "@/lib/rummy-melds";
 
@@ -28,6 +29,45 @@ export function observeRummy(view: RummyView, botId: string): RummyObservation |
   return { myId: botId, hand: me.hand, melds: view.melds, discard: view.discard, settings: view.settings, legal, nextPlayerPickup: view.lastPickup[next.id] ?? null };
 }
 
+/** How Hard weighs a hand. Tuned by playing thousands of rounds (see tests/bot-calibration.test.ts). */
+export const RUMMY_HARD = {
+  /** Worth of each card still out there that would finish a meld, against a point left in hand. */
+  out: 4,
+  /** Counting against a discard the table, or the next player, could use. */
+  feedsTable: 1,
+  feedsNext: 3,
+  /** How much better a hand has to get to take a card that doesn't finish anything yet. */
+  reach: 10,
+};
+
+const keyOf = (c: StandardCard) => `${c.rank}${c.suit}`;
+
+/** Cards the bot hasn't seen anywhere: still in the stock or someone's hand. */
+function unseenCards(obs: RummyObservation): Card[] {
+  const seen = new Set([...obs.hand, ...obs.discard, ...obs.melds.flatMap((m) => m.cards)].flatMap((c) => (c.kind === "standard" ? [keyOf(c)] : [])));
+  return createDeck(false).filter((c) => c.kind === "standard" && !seen.has(keyOf(c)));
+}
+
+/** What a hand is worth between turns: cards that would finish a meld, less the points stuck in it. */
+function promise(hand: Card[], unseen: Card[], obs: RummyObservation): number {
+  const loose = hand.filter((c) => c.kind === "standard");
+  const outs = unseen.filter((c) => isPlayable(c, loose, [], obs.settings.aceRule)).length;
+  return outs * RUMMY_HARD.out - handPoints(hand, obs.settings.variant);
+}
+
+/** The best this hand can look after throwing one card away, and which card that is. */
+function bestDiscard(hand: Card[], unseen: Card[], obs: RummyObservation): { card: Card; worth: number } {
+  const { settings, melds, nextPlayerPickup: want } = obs;
+  const choices = hand.filter((c) => c.kind !== "joker" || hand.every((x) => x.kind === "joker"));
+  const scored = choices.map((card) => {
+    let worth = promise(hand.filter((c) => c !== card), unseen, obs);
+    if (melds.some((m) => layOffShape(m, [card], settings.aceRule))) worth -= RUMMY_HARD.feedsTable;
+    if (want?.kind === "standard" && card.kind === "standard" && (card.rank === want.rank || (card.suit === want.suit && Math.abs(card.rank - want.rank) <= 2))) worth -= RUMMY_HARD.feedsNext;
+    return { card, worth };
+  });
+  return scored.reduce((a, b) => (b.worth > a.worth ? b : a));
+}
+
 const meldedPoints = (hand: Card[], s: RummySettings) => findMelds(hand, s.aceRule).flat().reduce((n, c) => n + cardPoints(c, s.variant), 0);
 
 // ---------------------------------------------------------------------------
@@ -40,11 +80,12 @@ function chooseDraw(obs: RummyObservation, difficulty: BotDifficulty, rng: () =>
   const stock: RummyAction = { type: "DRAW_STOCK", playerId };
   const takeTop = legal.takeable.includes(top);
 
-  if (difficulty === "easy") return takeTop && rng() < 0.2 ? { type: "DRAW_DISCARD", playerId, index: top } : stock;
+  if (difficulty === "easy" && rng() > EASY_CARE) return takeTop && rng() < 0.3 ? { type: "DRAW_DISCARD", playerId, index: top } : stock;
 
-  if (difficulty === "medium") {
-    // Only when the top card makes a meld with what's in hand.
-    return takeTop && isPlayable(discard[top], hand, [], settings.aceRule) ? { type: "DRAW_DISCARD", playerId, index: top } : stock;
+  if (difficulty !== "hard") {
+    // Only for a card that makes a meld with what's in hand. Medium will dig down the pile for one.
+    const index = (difficulty === "medium" ? legal.takeable : legal.takeable.filter((i) => i === top)).findLast((i) => isPlayable(discard[i], hand, [], settings.aceRule));
+    return index === undefined ? stock : { type: "DRAW_DISCARD", playerId, index };
   }
 
   // Hard: weigh every card it may take by the points it turns into melds, minus the junk
@@ -62,7 +103,14 @@ function chooseDraw(obs: RummyObservation, difficulty: BotDifficulty, rng: () =>
     const gain = melded + layOffs - junk;
     if (gain > 0 && (!best || gain > best.gain)) best = { index, gain };
   }
-  return best ? { type: "DRAW_DISCARD", playerId, index: best.index } : stock;
+  if (best) return { type: "DRAW_DISCARD", playerId, index: best.index };
+  // Nothing to put down yet, but the top card may still set up more than a blind draw would.
+  if (takeTop && settings.variant === "classic" && hand.length > 1) {
+    const unseen = unseenCards(obs);
+    const taken = bestDiscard([...hand, discard[top]], unseen, obs);
+    if (taken.card.id !== discard[top].id && taken.worth > promise(hand, unseen, obs) + RUMMY_HARD.reach) return { type: "DRAW_DISCARD", playerId, index: top };
+  }
+  return stock;
 }
 
 // ---------------------------------------------------------------------------
@@ -88,53 +136,28 @@ function playDugCard(obs: RummyObservation, id: string): RummyAction | null {
 }
 
 /** Cards that work with another card in hand: pairs, and same-suit cards one or two apart. */
-function connected(card: Card, hand: Card[], dead: Set<string>): boolean {
+function connected(card: Card, hand: Card[]): boolean {
   if (card.kind === "joker") return true;
-  return hand.some((o) => {
-    if (o.id === card.id || o.kind !== "standard") return false;
-    if (o.rank === card.rank) return !outsDead(card, o, dead, "set");
-    return o.suit === card.suit && Math.abs(o.rank - card.rank) <= 2 && !outsDead(card, o, dead, "run");
-  });
-}
-
-/** Every card that would turn this pair into a meld is already in the discards or on the table. */
-function outsDead(a: Card, b: Card, dead: Set<string>, kind: "set" | "run"): boolean {
-  if (a.kind !== "standard" || b.kind !== "standard" || dead.size === 0) return false;
-  const key = (rank: number, suit: string) => `${rank}${suit}`;
-  let outs: string[];
-  if (kind === "set") {
-    outs = (["S", "H", "D", "C"] as const).filter((s) => s !== a.suit && s !== b.suit).map((s) => key(a.rank, s));
-  } else {
-    const lo = Math.min(a.rank, b.rank);
-    const hi = Math.max(a.rank, b.rank);
-    outs = hi - lo === 2 ? [key(lo + 1, a.suit)] : [key(lo - 1, a.suit), key(hi + 1, a.suit)];
-  }
-  return outs.every((o) => dead.has(o));
+  return hand.some((o) => o.id !== card.id && o.kind === "standard" && (o.rank === card.rank || (o.suit === card.suit && Math.abs(o.rank - card.rank) <= 2)));
 }
 
 function chooseDiscard(obs: RummyObservation, difficulty: BotDifficulty, rng: () => number): Card {
   const { hand, settings } = obs;
+  if (difficulty === "hard") return bestDiscard(hand, unseenCards(obs), obs).card;
   const candidates = hand.filter((c) => c.kind !== "joker" || hand.every((x) => x.kind === "joker"));
-  if (difficulty === "easy") return candidates[Math.floor(rng() * candidates.length)];
-
-  // Hard counts cards: what's already discarded or melded can't come back.
-  const dead = new Set<string>();
-  if (difficulty === "hard") {
-    for (const c of [...obs.discard, ...obs.melds.flatMap((m) => m.cards)]) if (c.kind === "standard") dead.add(`${c.rank}${c.suit}`);
+  const loose = candidates.filter((c) => !connected(c, hand));
+  // Easy knows to keep pairs together, most of the time.
+  if (difficulty === "easy") {
+    const from = loose.length && rng() < EASY_CARE ? loose : candidates;
+    return from[Math.floor(rng() * from.length)];
   }
-  const score = (c: Card) => {
-    let s = cardPoints(c, settings.variant);
-    if (connected(c, hand, dead)) s -= 100; // Keep near-melds.
-    if (difficulty === "hard") {
-      // Don't feed the table, or the next player what they're collecting.
-      if (obs.melds.some((m) => layOffShape(m, [c], settings.aceRule))) s -= 40;
-      const want = obs.nextPlayerPickup;
-      if (want?.kind === "standard" && c.kind === "standard" && (c.rank === want.rank || (c.suit === want.suit && Math.abs(c.rank - want.rank) <= 2))) s -= 30;
-    }
-    return s;
-  };
-  return candidates.reduce((best, c) => (score(c) > score(best) ? c : best), candidates[0]);
+  // Medium throws away the most points it can without breaking up a near-meld.
+  const points = (c: Card) => cardPoints(c, settings.variant);
+  return (loose.length ? loose : candidates).reduce((best, c) => (points(c) > points(best) ? c : best));
 }
+
+/** How often Easy keeps its near-melds together, and notices a card it could lay off. */
+const EASY_CARE = 0.8;
 
 export function getRummyBotAction(obs: RummyObservation, difficulty: BotDifficulty, rng: () => number = Math.random): RummyAction | null {
   const { legal, hand, settings, melds, myId: playerId } = obs;
@@ -148,8 +171,8 @@ export function getRummyBotAction(obs: RummyObservation, difficulty: BotDifficul
   // Put melds down as soon as they're there.
   const meld = findMelds(hand, settings.aceRule)[0];
   if (meld) return { type: "MELD", playerId, cardIds: meld.map((c) => c.id) };
-  // Easy doesn't look at the table.
-  if (difficulty !== "easy") {
+  // Easy often forgets to look at the table.
+  if (difficulty !== "easy" || rng() < EASY_CARE) {
     for (const c of hand) {
       const target = melds.find((m) => layOffShape(m, [c], settings.aceRule));
       if (target) return { type: "LAY_OFF", playerId, cardIds: [c.id], meldId: target.id };

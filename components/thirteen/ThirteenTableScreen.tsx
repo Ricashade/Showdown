@@ -87,7 +87,7 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
   const chip = "flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-parchment ring-1 ring-leather-lit transition hover:text-bone hover:ring-brass";
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={view.phase === "game_over"}>
         <ScreenHeader title="Thirteen" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -103,11 +103,12 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-7 pt-3 sm:px-4">
+            <main className="mx-auto max-w-6xl space-y-4 sm:px-4 md:space-y-7 md:pt-3">
               <div className="mx-4 flex flex-wrap items-center justify-between gap-3">
                 {/* Both lines keep their height (the last play, then your prompt), so the table never moves. */}
                 <div className="min-w-0 flex-1" aria-live="polite">
-                  <div className="min-h-7">
+                  {/* The seats and the pile say as much on a phone. */}
+                  <div className="min-h-7 max-md:hidden">
                   <AnimatePresence mode="wait">
                     {latest && (
                       <motion.p key={latest.n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-lg text-parchment">
@@ -116,7 +117,7 @@ export function ThirteenTableScreen({ view, actingId, isHost, onAction, onStartG
                     )}
                   </AnimatePresence>
                   </div>
-                  <p className="min-h-8 font-display text-2xl font-bold text-bone">{prompt}</p>
+                  <p className="min-h-7 font-display text-xl max-md:leading-tight font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -155,8 +156,8 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Thirteen
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? "";
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {name(view.winnerId!)} {name(view.winnerId!) === "You" ? "win" : "wins"}
         </h2>
@@ -174,11 +175,11 @@ function GameOver({ view, actions, canPlayAgain, onPlayAgain }: { view: Thirteen
         {actions ?? (
           <div className="mt-7 flex flex-wrap gap-3">
             {canPlayAgain && (
-              <button ref={ref} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
+              <button ref={ref} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
                 Play again
               </button>
             )}
-            <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone">
+            <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone">
               Main menu
             </RoomLink>
           </div>

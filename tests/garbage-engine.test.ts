@@ -217,7 +217,7 @@ describe("what players see", () => {
 describe("garbage bots", () => {
   const withBot = () => {
     let s = createGarbageRoom({ roomId: "t", host: { id: "a", name: "a" } });
-    s = act(s, { type: "JOIN_ROOM", player: { id: "bot", name: "Bot", isBot: true, botDifficulty: "hard" } });
+    s = act(s, { type: "JOIN_ROOM", player: { id: "bot", name: "Bot", isBot: true } });
     return act(s, { type: "START_GAME", playerId: "a", seed: 3 });
   };
 
@@ -231,16 +231,14 @@ describe("garbage bots", () => {
     expect(garbageBots.pending(s)?.pace).toBe(900);
   });
 
-  it("put a wild where the number is hardest to find (Hard) or the first gap (Easy)", () => {
+  it("put a wild where the number is hardest to find", () => {
     // Three 4s are already showing, so slot 4 is the hard one to fill.
     const s = act(
       rig(withBot(), { turn: "bot", boards: { bot: "2C 3C 5C 6C 7C", a: "+4D 2H 3H" }, discard: "4H 4S", stock: "KS" }),
       { type: "DRAW", playerId: "bot", source: "stock" },
     );
     const obs = observeGarbage(getGarbageView(s, "bot"), "bot")!;
-    expect(chooseWildSlot(obs, obs.legal.slots, "hard")).toBe(3);
-    expect(chooseWildSlot(obs, obs.legal.slots, "medium")).toBe(3);
-    expect(chooseWildSlot(obs, obs.legal.slots, "easy")).toBe(0);
+    expect(chooseWildSlot(obs, obs.legal.slots)).toBe(3);
   });
 
   it("swap their revealed cards into the best layout, then finish", () => {

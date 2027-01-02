@@ -40,7 +40,7 @@ import { randomId } from "./multiplayer/room-code";
 
 export { estimateBidProbability, getBSPokerBotAction, observeBsPoker } from "./bots/bs-poker-bot";
 export { estimateHoldemEquity, getHoldemBotAction, observeHoldem, startingHandScore } from "./bots/holdem-bot";
-export { basicStrategy, getBlackjackBotAction, observeBlackjack } from "./bots/blackjack-bot";
+export { basicStrategy, countedStrategy, getBlackjackBotAction, observeBlackjack } from "./bots/blackjack-bot";
 export { arrangeRevealed, chooseWildSlot, getGarbageBotAction, observeGarbage } from "./bots/garbage-bot";
 export { getRummyBotAction, observeRummy } from "./bots/rummy-bot";
 export { chooseWarCard, getWarBotAction, observeWar } from "./bots/war-bot";
@@ -138,7 +138,7 @@ export const garbageBots: BotRunner<GarbageState, GarbageAction> = {
     const view = getGarbageView(s, botId);
     if (view.phase === "reveal") return arrangeRevealed(view, botId);
     const obs = observeGarbage(view, botId);
-    return obs ? getGarbageBotAction(obs, difficultyOf(s.players, botId), rng) : null;
+    return obs ? getGarbageBotAction(obs) : null;
   },
 };
 
@@ -244,7 +244,7 @@ export const warBots: BotRunner<WarState, WarAction> = {
   },
   decide(s, botId, rng) {
     const obs = observeWar(getWarView(s, botId), botId);
-    return obs ? getWarBotAction(obs, difficultyOf(s.players, botId), rng) : null;
+    return obs ? getWarBotAction(obs, rng) : null;
   },
 };
 
@@ -260,8 +260,11 @@ const BOT_NAMES: Record<BotDifficulty, string[]> = {
 
 export const DIFFICULTY_LABEL: Record<BotDifficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-/** A new bot seat with a name nobody at the table is using. */
-export function newBot(difficulty: BotDifficulty, takenNames: string[]) {
+/**
+ * A new bot seat with a name nobody at the table is using. Garbage and War have one kind of bot, so
+ * theirs come without a level; if the room moves on to another game, they play it at Medium.
+ */
+export function newBot(difficulty: BotDifficulty = "medium", takenNames: string[] = []) {
   const free = BOT_NAMES[difficulty].filter((n) => !takenNames.includes(n));
   const pool = free.length ? free : BOT_NAMES[difficulty];
   const name = pool[Math.floor(Math.random() * pool.length)];

@@ -4,7 +4,9 @@ import type { HoldemState } from "@/types/holdem";
 import type { BotDifficulty } from "@/types/game";
 import { applyAction, createRoom, getPlayerView } from "@/lib/bs-poker-game";
 import { applyHoldemAction, createHoldemRoom } from "@/lib/holdem-game";
-import { seededRandom } from "@/lib/cards";
+import { createDeck, seededRandom } from "@/lib/cards";
+import { doesHandExistInPool, getLegalBids } from "@/lib/bs-poker-engine";
+import { bidInTally, tallyPool } from "@/lib/bots/bs-poker-bot";
 import { bsPokerBots, estimateBidProbability, estimateHoldemEquity, holdemBots, observeBsPoker, startingHandScore } from "@/lib/bot-ai";
 import { cards } from "@/components/rules/sample-cards";
 
@@ -78,6 +80,19 @@ describe("BS Poker estimates", () => {
     const rng = seededRandom(1);
     expect(estimateBidProbability({ type: "HIGH_CARD", rank: mine.rank }, obs, { rollouts: 200, rng })).toBe(1);
     expect(estimateBidProbability({ type: "STRAIGHT_FLUSH", high: 14 }, obs, { rollouts: 200, rng })).toBeLessThan(0.05);
+  });
+
+  it("checks bids against a tally exactly as the engine does", () => {
+    const rng = seededRandom(12);
+    const ladder = getLegalBids(null);
+    for (const settings of [{ deucesWild: false }, { deucesWild: true }]) {
+      for (let n = 0; n < 60; n++) {
+        const deck = createDeck(n % 2 === 0);
+        const pool = Array.from({ length: 5 + (n % 20) }, () => deck.splice(Math.floor(rng() * deck.length), 1)[0]);
+        const tally = tallyPool(pool, settings);
+        for (const bid of ladder) expect(bidInTally(bid, tally), JSON.stringify(bid)).toBe(doesHandExistInPool(bid, pool, settings));
+      }
+    }
   });
 
   it("hard bots read earlier bids as information", () => {

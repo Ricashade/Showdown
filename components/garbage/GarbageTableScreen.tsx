@@ -108,7 +108,7 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
   else prompt = "";
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-24 md:pb-16">
       <div inert={showRound || showWinner}>
         <ScreenHeader title="Garbage" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -124,18 +124,18 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-5 pt-6 sm:px-4">
-              <p className="min-h-8 text-center font-display text-2xl font-bold text-bone">
+            <main className="mx-auto max-w-6xl space-y-3 sm:px-4 md:space-y-5 md:pt-6">
+              <p className="text-center font-display text-base max-md:leading-5 font-bold text-bone max-md:flex max-md:min-h-10 max-md:items-center max-md:justify-center max-md:px-3 md:min-h-8 md:text-2xl">
                 {prompt}
               </p>
               {view.phase === "reveal" && (
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="phone-bar flex flex-wrap justify-center gap-2 md:gap-3">
                   {/* Your Done stays once pressed, greyed out, so the row doesn't come and go. */}
                   {acting && !acting.isBot && (
                     <button
                       onClick={() => onAction({ type: "REVEAL_DONE", playerId: acting.id })}
                       disabled={!legal.canRearrange}
-                      className="min-h-12 rounded-full bg-brass px-8 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-40"
+                      className="min-h-12 rounded-full bg-brass px-8 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-40 max-md:flex-1"
                     >
                       Done
                     </button>
@@ -143,7 +143,7 @@ export function GarbageTableScreen({ view, actingId, isHost, onAction, onStartGa
                   {isHost && (!legal.canRearrange || stillArranging.length > 1) && (
                     <button
                       onClick={() => onAction({ type: "FINISH_REVEAL", playerId: view.hostId })}
-                      className="min-h-12 rounded-full border-2 border-bone/60 px-6 text-base font-bold text-bone hover:border-bone"
+                      className="min-h-12 rounded-full border-2 border-bone/60 px-3 text-base font-bold text-bone hover:border-bone max-md:flex-1 md:px-6"
                     >
                       End the round now
                     </button>
@@ -186,7 +186,7 @@ function RoundOver({ view, canDeal, waitingText, onNext, onClose }: { view: Garb
   const standings = [...view.players].sort((a, b) => r.nextTargets[a.id] - r.nextTargets[b.id]);
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <div role="dialog" aria-modal="true" aria-labelledby="round-title" className="my-auto w-full max-w-md rounded-[2rem] bg-smoke-raised p-6 shadow-2xl ring-1 ring-leather-lit sm:p-8">
         <h2 id="round-title" className="font-display text-4xl leading-tight font-extrabold text-bone">
           {finishers.length ? `${names(finishers)} cleared the board` : `Round ${r.round} over`}
@@ -200,7 +200,7 @@ function RoundOver({ view, canDeal, waitingText, onNext, onClose }: { view: Garb
                   {p.name}
                   {r.revealClearIds.includes(p.id) && <span className="ml-1.5 text-sm font-normal text-brass-lit">on the reveal</span>}
                 </span>
-                <span className="text-sm text-parchment tabular-nums">
+                <span className="shrink-0 text-sm text-parchment tabular-nums">
                   {r.nextTargets[p.id]} {r.nextTargets[p.id] === 1 ? "slot" : "slots"} next
                   {won && <span className="ml-1.5 font-bold text-brass-lit">−1</span>}
                 </span>
@@ -235,8 +235,8 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
   const standings = [...view.players].sort((a, b) => (a.id === view.winnerId ? -1 : b.id === view.winnerId ? 1 : a.target - b.target));
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {winner ? says(winner.name, "wins", "win") : "Game over"}
         </h2>
@@ -256,11 +256,11 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
             {!canPlayAgain && <p className="mt-6 text-base text-bone">Waiting for {hostName} to start a new game.</p>}
             <div className="mt-7 flex flex-wrap gap-3">
               {canPlayAgain && (
-                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
+                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
                   Play again
                 </button>
               )}
-              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone">
+              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone">
                 Main menu
               </RoomLink>
             </div>

@@ -30,7 +30,7 @@ export function WarLobby({ view, isHost, options, connectedIds, onUpdateSettings
   const select = "min-h-11 w-full rounded-2xl bg-smoke px-3 text-base text-bone ring-1 ring-leather-lit focus-visible:outline-2 focus-visible:outline-brass-lit disabled:opacity-50";
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-4 py-8 sm:px-8 lg:grid-cols-[1fr_1fr]">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-10 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[1fr_1fr]">
       <SeatsPanel
         players={players}
         viewerId={view.viewerId}
@@ -40,6 +40,7 @@ export function WarLobby({ view, isHost, options, connectedIds, onUpdateSettings
         connectedIds={connectedIds}
         minPlayers={WAR_MIN_PLAYERS}
         maxPlayers={WAR_MAX_PLAYERS}
+        oneBot
         onStart={onStart}
       />
 

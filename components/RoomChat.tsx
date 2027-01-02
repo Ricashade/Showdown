@@ -49,6 +49,10 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
       // Storage blocked: stay right.
     }
   }, []);
+  // The phone button bar leaves this corner free.
+  useEffect(() => {
+    document.documentElement.dataset.chatSide = side;
+  }, [side]);
   const flipSide = () => {
     const next = side === "right" ? "left" : "right";
     setSide(next);
@@ -95,7 +99,7 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
   const right = side === "right";
   return (
     <>
-      <div className={clsx("fixed bottom-5 z-[58] flex flex-col gap-3", right ? "right-5 items-end" : "left-5 items-start")}>
+      <div className={clsx("fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-[58] flex flex-col gap-3 md:bottom-5", right ? "right-3 items-end md:right-5" : "left-3 items-start md:left-5")}>
         <AnimatePresence>
           {open && (
             <Drawer
@@ -117,7 +121,7 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
           )}
         </AnimatePresence>
 
-        <div className={clsx("flex items-center gap-3", !right && "flex-row-reverse")}>
+        <div className={clsx("relative flex items-center gap-3", !right && "flex-row-reverse")}>
           <AnimatePresence>
             {preview && !open && (
               <motion.button
@@ -127,7 +131,8 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                className="max-w-[min(20rem,calc(100vw-7rem))] truncate rounded-full bg-smoke/80 px-4 py-2 text-left text-sm text-bone shadow-lg ring-1 ring-bone/10 backdrop-blur-md"
+                // On a phone it passes at the top of the screen, clear of your cards and buttons.
+                className="fixed inset-x-3 top-2 mx-auto w-fit md:static md:mx-0 max-w-[min(20rem,calc(100vw-7rem))] truncate rounded-full bg-smoke/80 px-4 py-2 text-left text-sm text-bone shadow-lg ring-1 ring-bone/10 backdrop-blur-md"
               >
                 {preview.kind === "system" ? (
                   <span className="text-parchment">{preview.text}</span>
@@ -148,7 +153,7 @@ export function RoomChat({ title, code, me, messages, onSend, live, banter }: Ro
             onClick={() => (open ? setOpen(false) : show())}
             aria-expanded={open}
             aria-label={unread ? `${title}, ${unread} unread` : title}
-            className="relative grid size-14 place-items-center rounded-full bg-smoke-raised/90 text-bone shadow-[0_6px_24px_rgba(0,0,0,0.45),0_0_0_1px_rgba(176,141,87,0.55),0_0_18px_rgba(20,106,69,0.35)] backdrop-blur-md transition hover:bg-leather"
+            className="relative grid size-13 place-items-center rounded-full bg-smoke-raised/90 md:size-14 text-bone shadow-[0_6px_24px_rgba(0,0,0,0.45),0_0_0_1px_rgba(176,141,87,0.55),0_0_18px_rgba(20,106,69,0.35)] backdrop-blur-md transition hover:bg-leather"
           >
             <MessageSquare className="size-6" aria-hidden />
             <AnimatePresence>

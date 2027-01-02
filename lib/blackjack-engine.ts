@@ -107,9 +107,13 @@ export function createShoe(decks: number): Card[] {
   return shoe;
 }
 
+/** Hi-Lo: small cards gone is good news for the players, tens and Aces gone is bad. */
+export const hiLo = (cards: readonly (Card | null)[]) => cards.reduce((n, c) => n + (!c ? 0 : cardValue(c) >= 10 ? -1 : cardValue(c) <= 6 ? 1 : 0), 0);
+
 function newShoe(s: BlackjackState) {
   const { result, rngState } = shuffle(createShoe(s.settings.decks), s.rngState);
   s.shoe = result;
+  s.count = 0;
   s.rngState = rngState;
   // Reshuffle once three quarters of the shoe is gone.
   s.cutCard = Math.floor(result.length / 4);
@@ -164,6 +168,7 @@ export function createBlackjackRoom(params: { roomId: string; host: PlayerSeed; 
     rngState: seedRng(0),
     shoe: [],
     cutCard: 0,
+    count: 0,
     dealer: { cards: [], holeRevealed: false },
     roundNumber: 0,
     currentTurnId: null,
@@ -191,6 +196,8 @@ const getPlayer = (s: BlackjackState, id: string | null | undefined) => s.player
 function beginBetting(s: BlackjackState, now: number): BlackjackState {
   s.phase = "betting";
   s.roundNumber += 1;
+  // The round's cards leave the table, and the count takes note of the ones everyone saw.
+  s.count = (s.count ?? 0) + hiLo([...s.players.flatMap((p) => p.hands.flatMap((h) => h.cards)), ...s.dealer.cards.filter((_, i) => i !== 1 || s.dealer.holeRevealed)]);
   s.dealer = { cards: [], holeRevealed: false };
   s.currentTurnId = null;
   s.currentHand = 0;

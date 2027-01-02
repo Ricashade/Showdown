@@ -37,7 +37,7 @@ export function RoundResult({ view, onDealNow, onClose }: RoundResultProps) {
   const out = view.players.filter((p) => p.bustedInRound === r.roundNumber);
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -128,8 +128,8 @@ export function BlackjackGameOver({ view, actions, canPlayAgain, onPlayAgain }: 
   const standings = [...view.players].sort((a, b) => (b.bustedInRound ?? Infinity) - (a.bustedInRound ?? Infinity) || b.chips - a.chips);
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="house-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="house-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="house-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           The house wins
         </h2>
@@ -152,7 +152,7 @@ export function BlackjackGameOver({ view, actions, canPlayAgain, onPlayAgain }: 
                 <button
                   ref={againRef}
                   onClick={onPlayAgain}
-                  className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit"
+                  className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit"
                 >
                   Play again
                 </button>
@@ -161,7 +161,7 @@ export function BlackjackGameOver({ view, actions, canPlayAgain, onPlayAgain }: 
                
                 ref={menuRef}
                 href="/"
-                className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone"
+                className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone"
               >
                 Main menu
               </RoomLink>

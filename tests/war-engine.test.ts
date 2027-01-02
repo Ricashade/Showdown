@@ -157,11 +157,12 @@ describe("Tactical War", () => {
     expect(s.sides!.map((x) => x.hand.length)).toEqual([3, 3]);
   });
 
-  it("bots: Easy picks at random, Medium saves Aces and Kings, everyone goes big in a War", () => {
-    const obs = { myId: "b", tactical: true, hand: cards("AS 9C 4D"), atWar: false, myCount: 26, theirCount: 26, tableUp: [], highTotal: 8 };
-    expect(chooseWarCard(obs, "medium", Math.random).id).toBe("9C");
-    expect(chooseWarCard({ ...obs, atWar: true }, "medium", Math.random).id).toBe("AS");
-    expect(chooseWarCard({ ...obs, hand: cards("AS KC 4D") }, "hard", Math.random).id).toBe("KC");
+  it("bots save Aces and Kings for a War", () => {
+    const obs = { myId: "b", tactical: true, hand: cards("AS 9C 4D"), atWar: false };
+    expect(chooseWarCard(obs, () => 0.5).id).toBe("9C");
+    expect(chooseWarCard({ ...obs, atWar: true }, () => 0.5).id).toBe("AS");
+    // Now and then it can't resist playing its best card.
+    expect(chooseWarCard(obs, () => 0.05).id).toBe("AS");
   });
 });
 
@@ -169,8 +170,8 @@ describe("bots play it out", () => {
   for (const mode of ["classic", "tactical"] as const) {
     it(`${mode}: bot against bot reaches a winner`, () => {
       for (let seed = 1; seed <= 6; seed++) {
-        let s = createWarRoom({ roomId: "t", host: { id: "x", name: "x", isBot: true, botDifficulty: "hard" }, settings: { mode, winCondition: seed % 2 ? "forty" : "blitz" } });
-        s = act(s, { type: "JOIN_ROOM", player: { id: "y", name: "y", isBot: true, botDifficulty: seed % 3 === 0 ? "easy" : "medium" } });
+        let s = createWarRoom({ roomId: "t", host: { id: "x", name: "x", isBot: true }, settings: { mode, winCondition: seed % 2 ? "forty" : "blitz" } });
+        s = act(s, { type: "JOIN_ROOM", player: { id: "y", name: "y", isBot: true } });
         s = act(s, { type: "START_GAME", playerId: "x", seed });
         const rng = seededRandom(seed);
         for (let i = 0; i < 20000 && s.phase === "playing"; i++) {

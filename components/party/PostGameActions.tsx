@@ -18,7 +18,7 @@ interface PostGameActionsProps {
 export function PostGameActions({ isHost, hostName, onPlayAgain, onLobby, onSwitch, onLeave, othersPlaying = false }: PostGameActionsProps) {
   const firstRef = useRef<HTMLButtonElement>(null);
   useEffect(() => firstRef.current?.focus(), []);
-  const secondary = "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-bone/40 px-5 text-base font-bold text-bone transition hover:border-bone";
+  const secondary = "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-bone/40 px-3 whitespace-nowrap text-base sm:px-5 font-bold text-bone transition hover:border-bone";
 
   if (!isHost) {
     return (

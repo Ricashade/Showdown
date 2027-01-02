@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, LogOut } from "lucide-react";
 
 /** Header ways out read as exits: an icon and a standing underline, not just grey text. */
-const EXIT = "group flex min-h-11 items-center gap-2 px-2 text-base font-bold text-parchment transition hover:text-bone";
+const EXIT = "group flex min-h-11 items-center gap-2 text-base sm:px-2 font-bold text-parchment transition hover:text-bone";
 const EXIT_TEXT = "underline decoration-parchment/45 decoration-2 underline-offset-[6px] transition group-hover:decoration-bone";
 
 /** Back to the main menu, from a header. */
@@ -30,14 +30,14 @@ export interface HeaderExit {
 export function ScreenHeader({ title, exit, extra }: { title: string; exit?: HeaderExit; extra?: React.ReactNode }) {
   const [confirming, setConfirming] = useState(false);
   return (
-    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-5 sm:px-8">
+    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-2 sm:gap-3 sm:px-8 sm:pt-5">
       {extra ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="font-display text-4xl font-extrabold text-bone">{title}</h1>
+        <div className="contents md:flex md:flex-wrap md:items-center md:gap-x-4 md:gap-y-2">
+          <h1 className="font-display text-2xl font-extrabold text-bone sm:text-4xl">{title}</h1>
           {extra}
         </div>
       ) : (
-        <h1 className="font-display text-4xl font-extrabold text-bone">{title}</h1>
+        <h1 className="font-display text-3xl font-extrabold text-bone sm:text-4xl">{title}</h1>
       )}
       {!exit ? (
         <MainMenuLink />
@@ -70,7 +70,7 @@ export function ScreenHeader({ title, exit, extra }: { title: string; exit?: Hea
           onClick={() => (exit.confirm ? setConfirming(true) : exit.onExit())}
           className={EXIT}
         >
-          <LogOut className="size-4" aria-hidden />
+          <LogOut className="size-4 max-sm:hidden" aria-hidden />
           <span className={EXIT_TEXT}>{exit.label}</span>
         </button>
       )}
@@ -95,7 +95,7 @@ export function Toast({ error }: { error?: { message: string; id: number } | nul
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="fixed bottom-5 left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-bone px-5 py-3 text-base font-bold text-smoke shadow-xl"
+          className="fixed bottom-24 left-1/2 z-[60] w-max md:bottom-5 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-bone px-5 py-3 text-base font-bold text-smoke shadow-xl"
         >
           {toast}
         </motion.div>

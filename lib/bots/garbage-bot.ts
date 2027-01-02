@@ -1,10 +1,10 @@
 /**
- * Garbage bots. Everything here works from a `GarbageObservation`: the bot's own board (face-down
- * slots stay unknown, even to it), the card in hand, and the cards everyone can see.
+ * The Garbage bot. Luck decides this game, so there's one bot with no levels. Everything here works
+ * from a `GarbageObservation`: the bot's own board (face-down slots stay unknown, even to it), the
+ * card in hand, and the cards everyone can see.
  */
 import type { Card } from "@/types/cards";
 import type { FaceCard, FaceRole, GarbageAction } from "@/types/garbage";
-import type { BotDifficulty } from "@/types/game";
 import { bestArrangement, cardRole, decksFor, getGarbageLegal, type GarbageLegal, type GarbagePublicSlot, type GarbageView } from "@/lib/garbage-engine";
 
 export interface GarbageObservation {
@@ -43,34 +43,23 @@ function seen(cards: Card[], i: number, faceCards: Record<FaceCard, FaceRole>) {
   return cards.filter((c) => cardRole(c, faceCards) === i + 1).length;
 }
 
-/** Which face-down slot a wild should fill. */
-export function chooseWildSlot(obs: GarbageObservation, options: number[], difficulty: BotDifficulty): number {
-  if (difficulty === "easy" || options.length === 1) return options[0];
-  const score = (i: number) => {
-    if (difficulty === "medium") {
-      // Numbers that keep turning up elsewhere are the ones you're least likely to see again.
-      return seen([...obs.discardPile, ...obs.opponentCards], i, obs.faceCards);
-    }
-    // Hard: fewest copies still out there (4 per deck, minus every one in sight).
-    const unseen = obs.decks * 4 - seen([...obs.discardPile, ...obs.opponentCards, ...obs.myShown], i, obs.faceCards);
-    return -unseen;
-  };
-  return options.reduce((best, i) => (score(i) > score(best) ? i : best), options[0]);
+/** Which face-down slot a wild should fill: the number with the fewest copies still out there. */
+export function chooseWildSlot(obs: GarbageObservation, options: number[]): number {
+  const inSight = [...obs.discardPile, ...obs.opponentCards, ...obs.myShown];
+  const unseen = (i: number) => obs.decks * 4 - seen(inSight, i, obs.faceCards);
+  return options.reduce((best, i) => (unseen(i) < unseen(best) ? i : best), options[0]);
 }
 
-export function getGarbageBotAction(obs: GarbageObservation, difficulty: BotDifficulty, rng: () => number = Math.random): GarbageAction {
+export function getGarbageBotAction(obs: GarbageObservation): GarbageAction {
   const playerId = obs.myId;
   const { legal } = obs;
-  if (legal.mustDraw) {
-    // A card off the discard pile is sure progress; Easy sometimes gambles on the stock anyway.
-    const take = legal.canTakeDiscard && (difficulty !== "easy" || rng() < 0.5);
-    return { type: "DRAW", playerId, source: take ? "discard" : "stock" };
-  }
+  // A card it can use off the discard pile is sure progress.
+  if (legal.mustDraw) return { type: "DRAW", playerId, source: legal.canTakeDiscard ? "discard" : "stock" };
   if (legal.mustDiscard) return { type: "DISCARD", playerId };
-  return { type: "PLACE", playerId, slot: chooseWildSlot(obs, legal.slots, difficulty) };
+  return { type: "PLACE", playerId, slot: chooseWildSlot(obs, legal.slots) };
 }
 
-/** End of round: one swap toward the best layout of the revealed cards, then done. Every bot plays this the same way. */
+/** End of round: one swap toward the best layout of the revealed cards, then done. */
 export function arrangeRevealed(view: GarbageView, botId: string): GarbageAction | null {
   const me = view.players.find((p) => p.id === botId);
   if (!me || me.revealDone) return null;

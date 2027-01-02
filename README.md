@@ -18,7 +18,7 @@ Play cards with your friends right in your browser. Start a room and drop the co
 ## Features
 
 - **Switch games on the fly.** You don't need a new link to change games. The host can swap from Hold'em to Go Fish to Speed and keep the whole lobby together.
-- **Play with friends or bots.** Fill empty seats with Easy, Medium or Hard bots, mixed in with real players however you like. Every game can also be played solo.
+- **Play with friends or bots.** Fill empty seats with Easy, Medium or Hard bots, mixed in with real players however you like. Garbage and War come down to luck, so they have one bot with no levels. Every game can also be played solo.
 - **Multi-table lobbies.** Fit up to 9 people in a room. If a game has a lower player limit, the host can split the lobby into up to 4 tables with live side-view spectating.
 - **House rules.** Customize starting stacks, wild cards, win conditions, and variants per game.
 - **Chat & Crowns.** Talk and send reactions at the table, and stack crowns next to your name for every win you rack up that night.
@@ -77,7 +77,7 @@ A French ancestor of poker for 3 to 5 players, played with a stripped deck. You 
 
 - Ten games: Texas Hold'em, BS Poker, Blackjack, Garbage, Rummy, War, Go Fish, Thirteen, Speed and Bouillotte
 - Online rooms with shared codes, game switching, room locking and up to 4 tables
-- Easy, Medium and Hard bots for every game
+- Bots for every game, with Easy, Medium and Hard levels wherever skill matters
 - Room chat, reactions and nightly win crowns
 - Rules guides and interactive demos for every game
 

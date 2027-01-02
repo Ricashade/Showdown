@@ -21,7 +21,7 @@ export function HoldemActions({ view, legal, actingId, onAction, disabled = fals
   const toCall = view.currentBet - me.bet;
 
   return (
-    <div className={clsx("transition-opacity", disabled && "opacity-40")} inert={disabled}>
+    <div className={clsx("transition-opacity", disabled && "waiting")} inert={disabled}>
       <BetControls
         heading="Your move"
         resetKey={view.version}

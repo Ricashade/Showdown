@@ -55,7 +55,7 @@ export function ShowdownModal({ view, onContinue, continueLabel, waitingText }: 
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -67,7 +67,7 @@ export function ShowdownModal({ view, onContinue, continueLabel, waitingText }: 
         aria-labelledby="showdown-title"
         aria-describedby="showdown-verdict"
         tabIndex={-1}
-        className="relative my-auto w-full max-w-2xl rounded-[2rem] bg-smoke-raised p-6 shadow-2xl ring-1 ring-leather-lit outline-none sm:p-9"
+        className="relative my-auto w-full max-w-2xl rounded-[2rem] bg-smoke-raised p-4 shadow-2xl ring-1 ring-leather-lit outline-none sm:p-9"
       >
         <div className="text-center">
           <motion.div
@@ -79,17 +79,17 @@ export function ShowdownModal({ view, onContinue, continueLabel, waitingText }: 
           >
             BS!
           </motion.div>
-          <h2 id="showdown-title" className="mt-4 text-lg text-parchment">
+          <h2 id="showdown-title" className="mt-2 text-base text-parchment sm:mt-4 sm:text-lg">
             {name(sd.callerId)} called BS on {name(sd.bidderId)}&apos;s bid
           </h2>
-          <p className="font-display text-5xl leading-tight font-extrabold text-bone">{bidLabel(sd.bid)}</p>
+          <p className="font-display text-4xl leading-tight font-extrabold text-bone sm:text-5xl">{bidLabel(sd.bid)}</p>
         </div>
 
-        <ul className="mt-6 divide-y divide-leather-lit border-y border-leather-lit">
+        <ul className="mt-4 divide-y sm:mt-6 divide-leather-lit border-y border-leather-lit">
           {sd.tableCards.length > 0 && (
-            <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-              <span className="w-32 shrink-0 text-base text-parchment">Table</span>
-              <div className="flex flex-wrap gap-1.5 pb-2">
+            <li className="flex items-center gap-2 py-2 sm:py-3">
+              <span className="w-20 shrink-0 text-base text-parchment sm:w-32">Table</span>
+              <div className="flex flex-wrap gap-1 pb-1 sm:gap-1.5 sm:pb-2">
                 {sd.tableCards.map((c) => {
                   const w = wilds.get(c.id);
                   return (
@@ -108,9 +108,9 @@ export function ShowdownModal({ view, onContinue, continueLabel, waitingText }: 
             </li>
           )}
           {seated.map((p, row) => (
-            <li key={p.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-              <span className="w-32 shrink-0 truncate text-base text-parchment">{p.name}</span>
-              <div className="flex flex-wrap gap-1.5 pb-2">
+            <li key={p.id} className="flex items-center gap-2 py-2 sm:py-3">
+              <span className="w-20 shrink-0 text-sm leading-tight text-parchment sm:w-32 sm:truncate sm:text-base">{p.name}</span>
+              <div className="flex flex-wrap gap-1 pb-1 sm:gap-1.5 sm:pb-2">
                 {sortCards(sd.revealedHands[p.id]).map((c, i) => {
                   const w = wilds.get(c.id);
                   return (
@@ -132,7 +132,7 @@ export function ShowdownModal({ view, onContinue, continueLabel, waitingText }: 
           ))}
         </ul>
 
-        <div id="showdown-verdict" aria-live="polite" className="mt-6 min-h-40 text-center">
+        <div id="showdown-verdict" aria-live="polite" className="mt-4 min-h-40 text-center sm:mt-6">
           {!verdict ? (
             null
           ) : (

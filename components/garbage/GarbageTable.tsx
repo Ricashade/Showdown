@@ -6,23 +6,10 @@ import { motion } from "framer-motion";
 import type { Card } from "@/types/cards";
 import type { GarbageAction } from "@/types/garbage";
 import { fitsSlot, isWildCard, slotLabel, type GarbageLegal, type GarbagePublicPlayer, type GarbageView } from "@/lib/garbage-engine";
-import { DIFFICULTY_LABEL } from "@/lib/bot-ai";
-import { cardName, PlayingCard, type CardSize } from "@/components/ui/PlayingCard";
+import { cardName, PlayingCard } from "@/components/ui/PlayingCard";
 
 /** Shared-layout id: the same card moving between hand, slot and discard pile glides across. */
 const cardKey = (c: Card) => `garbage-${c.id}`;
-
-function useWide() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
 
 interface GarbageTableProps {
   view: GarbageView;
@@ -36,7 +23,6 @@ interface GarbageTableProps {
 }
 
 export function GarbageTable({ view, focusId, legal, actingId, onAction, connectedIds }: GarbageTableProps) {
-  const wide = useWide();
   const focus = view.players.find((p) => p.id === focusId) ?? null;
   const others = view.players.filter((p) => p.id !== focus?.id);
   const canAct = legal.isMyTurn && !!actingId && actingId === focus?.id;
@@ -51,33 +37,36 @@ export function GarbageTable({ view, focusId, legal, actingId, onAction, connect
   };
 
   return (
-    <section aria-label="Table" className="felt felt-line relative mx-4 rounded-[2.5rem] px-4 py-6 sm:px-8 sm:py-8">
+    <section aria-label="Table" className="felt felt-line relative mx-5 rounded-[2rem] px-2 py-3 max-md:isolate md:mx-4 md:rounded-[2.5rem] md:px-8 md:py-8">
       {/* With one or two opponents, their boards sit in a column beside yours so it all fits on screen. */}
-      <div className={clsx("flex flex-col items-center gap-7", others.length <= 2 && "lg:flex-row lg:items-start lg:justify-center lg:gap-14")}>
+      <div className={clsx("flex flex-col items-center gap-4 md:gap-7", others.length <= 2 && "lg:flex-row lg:items-start lg:justify-center lg:gap-14")}>
         {others.length > 0 && (
           // Everyone else's boards, small, so you can see how close they are.
-          <ul className={clsx("flex flex-wrap items-start justify-center gap-x-6 gap-y-5", others.length <= 2 && "lg:flex-col lg:flex-nowrap")}>
+          <ul className={clsx("flex flex-wrap items-start justify-center gap-x-2 gap-y-2.5 md:gap-x-6 md:gap-y-5", others.length <= 2 && "lg:flex-col lg:flex-nowrap")}>
             {others.map((p) => (
               <li key={p.id}>
-                <MiniBoard player={p} view={view} disconnected={!!connectedIds && !connectedIds.has(p.id)} />
+                <MiniBoard player={p} view={view} tiles={others.length > 2} disconnected={!!connectedIds && !connectedIds.has(p.id)} />
               </li>
             ))}
           </ul>
         )}
 
-        <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-3 md:gap-6">
           <Middle view={view} legal={legal} canAct={canAct} actingId={actingId} onAction={onAction} />
           {focus && (
             <div className="flex flex-col items-center gap-3">
               <Board
                 player={focus}
                 view={view}
-                size={wide ? "lg" : "md"}
+                size="hand"
                 targets={canAct ? legal.slots : []}
                 onPlace={(slot) => onAction({ type: "PLACE", playerId: actingId!, slot })}
                 rearrange={canRearrange ? { picked, onPick: pick } : undefined}
               />
-              <Nameplate player={focus} view={view} you={focus.id === view.viewerId} disconnected={!!connectedIds && !connectedIds.has(focus.id)} />
+              {/* On a phone your own name would only push the table down. */}
+              <div className={clsx(focus.id === view.viewerId && "max-md:hidden")}>
+                <Nameplate player={focus} view={view} big you={focus.id === view.viewerId} disconnected={!!connectedIds && !connectedIds.has(focus.id)} />
+              </div>
             </div>
           )}
         </div>
@@ -107,12 +96,12 @@ function Middle({ view, legal, canAct, actingId, onAction }: { view: GarbageView
   const under = pile[pile.length - 2];
 
   return (
-    <div className="flex items-start justify-center gap-5 sm:gap-10">
+    <div className="flex items-start justify-center gap-7 md:gap-10">
       <button
         onClick={() => onAction({ type: "DRAW", playerId: actingId!, source: "stock" })}
         disabled={!drawable}
         aria-label={`Draw from the stock, ${view.stockCount} cards`}
-        className={clsx("relative h-28 w-20 rounded-xl transition", drawable && "ring-3 ring-brass-lit shadow-[0_0_18px_rgba(214,182,127,0.6)] hover:-translate-y-0.5")}
+        className={clsx("relative h-20 w-14 rounded-xl transition md:h-28 md:w-20", drawable && "ring-3 ring-brass-lit shadow-[0_0_18px_rgba(214,182,127,0.6)] hover:-translate-y-0.5")}
       >
         <span className="card-back absolute inset-0 translate-x-1 translate-y-1 rounded-xl ring-1 ring-black/40" />
         <span className="card-back absolute inset-0 rounded-xl shadow-md ring-1 ring-black/40" />
@@ -120,10 +109,10 @@ function Middle({ view, legal, canAct, actingId, onAction }: { view: GarbageView
 
       {/* The card in hand: everyone watches the chain. */}
       <div className="flex flex-col items-center gap-1.5">
-        <div className="grid h-28 w-20 place-items-center rounded-xl border border-dashed border-bone/30">
+        <div className="grid h-20 w-14 place-items-center rounded-xl border border-dashed border-bone/30 md:h-28 md:w-20">
           {active && (
             <motion.div key={active.id} layoutId={cardKey(active)} className={clsx("rounded-xl", isWildCard(active, faceCards) ? "shadow-[0_0_24px_rgba(214,182,127,0.85)]" : "shadow-[0_0_18px_rgba(242,235,221,0.35)]")}>
-              <PlayingCard card={active} size="lg" entrance={false} startFaceDown={flipIn || active === lastCard} revealDelay={0.15} isWild={isWildCard(active, faceCards)} />
+              <PlayingCard card={active} size="hand" entrance={false} startFaceDown={flipIn || active === lastCard} revealDelay={0.15} isWild={isWildCard(active, faceCards)} />
             </motion.div>
           )}
         </div>
@@ -136,19 +125,19 @@ function Middle({ view, legal, canAct, actingId, onAction }: { view: GarbageView
           disabled={!takeable && !dumpable}
           aria-label={dumpable ? "Throw the card in hand on the discard pile" : top ? `Take the ${cardName(top, true)} from the discard pile` : "Discard pile, empty"}
           className={clsx(
-            "relative grid h-28 w-20 place-items-center rounded-xl border border-dashed border-bone/30 transition",
+            "relative grid h-20 w-14 place-items-center md:h-28 md:w-20 rounded-xl border border-dashed border-bone/30 transition",
             takeable && "ring-3 ring-brass-lit shadow-[0_0_18px_rgba(214,182,127,0.6)] hover:-translate-y-0.5",
             dumpable && "ring-3 ring-chip-lit shadow-[0_0_20px_rgba(200,16,46,0.7)] hover:-translate-y-0.5",
           )}
         >
           {under && (
             <span className="absolute inset-0 rotate-6">
-              <PlayingCard card={under} size="lg" entrance={false} />
+              <PlayingCard card={under} size="hand" entrance={false} />
             </span>
           )}
           {top && (
             <motion.span key={top.id} layoutId={cardKey(top)} className="absolute inset-0">
-              <PlayingCard card={top} size="lg" entrance={false} isWild={isWildCard(top, faceCards)} />
+              <PlayingCard card={top} size="hand" entrance={false} isWild={isWildCard(top, faceCards)} />
             </motion.span>
           )}
         </button>
@@ -194,7 +183,8 @@ function Board({
 }: {
   player: GarbagePublicPlayer;
   view: GarbageView;
-  size: CardSize;
+  /** Big (yours), or small for everyone else. */
+  size: "hand" | "seat";
   targets: number[];
   onPlace: (slot: number) => void;
   /** End of round: your turned-over cards can be swapped. */
@@ -214,9 +204,10 @@ function Board({
   });
   // Ace to 5 on top, 6 to 10 below.
   const cols = Math.min(5, n);
-  const box = size === "lg" ? "h-28 w-20 rounded-xl" : size === "md" ? "h-20 w-14 rounded-lg" : "h-14 w-10 rounded-md";
+  const small = size === "seat";
+  const box = small ? "h-10 w-7 rounded md:h-14 md:w-10 md:rounded-md" : "h-20 w-14 rounded-lg md:h-28 md:w-20 md:rounded-xl";
   return (
-    <ol className={clsx("grid", size === "sm" ? "gap-x-1 gap-y-1" : "gap-x-2 gap-y-3 sm:gap-x-3")} style={{ gridTemplateColumns: `repeat(${cols}, auto)` }} aria-label={`${player.name}'s board`}>
+    <ol className={clsx("grid", small ? "gap-0.5 md:gap-1" : "gap-x-1.5 gap-y-1 md:gap-x-3 md:gap-y-3")} style={{ gridTemplateColumns: `repeat(${cols}, auto)` }} aria-label={`${player.name}'s board`}>
       {player.slots.map((slot, i) => {
         const target = targets.includes(i);
         const label = slotLabel(i);
@@ -267,7 +258,7 @@ function Board({
                 <PlayingCard key={`${view.round}-${i}`} card={null} faceUp={false} size={size} dealDelay={i * 0.05} />
               ) : null}
             </button>
-            <span className={clsx("font-display font-bold tabular-nums", size === "sm" ? "text-xs" : "text-sm", target || fits ? "text-brass-lit" : "text-bone")}>{label}</span>
+            <span className={clsx("font-display font-bold tabular-nums", small ? "text-xs max-md:hidden" : "text-sm leading-tight md:leading-normal", target || fits ? "text-brass-lit" : "text-bone")}>{label}</span>
           </li>
         );
       })}
@@ -275,25 +266,48 @@ function Board({
   );
 }
 
-function MiniBoard({ player, view, disconnected }: { player: GarbagePublicPlayer; view: GarbageView; disconnected: boolean }) {
+function MiniBoard({ player, view, tiles, disconnected }: { player: GarbagePublicPlayer; view: GarbageView; tiles: boolean; disconnected: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Board player={player} view={view} size="sm" targets={[]} onPlace={() => {}} />
+    <div className="flex flex-col items-center gap-1 md:gap-2">
+      <div className={clsx(tiles && "max-md:hidden")}>
+        <Board player={player} view={view} size="seat" targets={[]} onPlace={() => {}} />
+      </div>
+      {tiles && <Tiles player={player} view={view} />}
       <Nameplate player={player} view={view} you={false} disconnected={disconnected} />
     </div>
   );
 }
 
-function Nameplate({ player: p, view, you, disconnected }: { player: GarbagePublicPlayer; view: GarbageView; you: boolean; disconnected: boolean }) {
+/** A busy table on a phone: each slot as a small numbered tile, lit once it's filled. */
+function Tiles({ player, view }: { player: GarbagePublicPlayer; view: GarbageView }) {
+  return (
+    <ol className="grid gap-0.5 md:hidden" style={{ gridTemplateColumns: `repeat(${Math.min(5, player.slots.length)}, auto)` }} aria-label={`${player.name}'s board`}>
+      {player.slots.map((slot, i) => {
+        const filled = !!slot.shown || (!!slot.revealed && fitsSlot(slot.revealed, i, view.settings.faceCards));
+        return (
+          <li
+            key={i}
+            aria-label={`Slot ${slotLabel(i)}, ${filled ? "filled" : "not filled"}`}
+            className={clsx("grid h-5 w-4 place-items-center rounded-sm font-display text-xs font-bold", filled ? "bg-bone text-smoke" : "bg-leather text-parchment")}
+          >
+            {slotLabel(i)}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Nameplate({ player: p, view, big, you, disconnected }: { player: GarbagePublicPlayer; view: GarbageView; big?: boolean; you: boolean; disconnected: boolean }) {
   const isTurn = view.phase === "playing" && view.currentTurnId === p.id;
   const left = p.slots.filter((s) => s.faceDown).length;
   return (
     // Whose turn it is shows on the seat itself: its name box turns brass.
-    <div className={clsx("flex min-w-28 flex-col items-center rounded-2xl px-3 py-1.5", isTurn ? "bg-brass ring-2 ring-brass-lit" : "bg-leather")}>
-      <div className="flex max-w-40 items-baseline gap-1.5">
-        <span data-seat-of={p.id} className={clsx("truncate text-base font-bold", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
+    <div className={clsx("flex flex-col items-center md:min-w-28 md:rounded-2xl md:px-3 md:py-1.5", big ? "min-w-28 rounded-2xl px-3 py-1" : "w-23 rounded-xl px-1 py-0.5 md:w-auto", isTurn ? "bg-brass ring-2 ring-brass-lit" : "bg-leather")}>
+      <div className="flex max-w-full items-baseline gap-1.5 md:max-w-40">
+        <span data-seat-of={p.id} className={clsx("truncate font-bold md:text-base", big ? "text-base" : "text-xs", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
         {you && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>you</span>}
-        {p.isBot && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
+        {p.isBot && <span className={clsx("text-xs max-md:hidden", isTurn ? "text-smoke/75" : "text-brass-lit")}>Bot</span>}
       </div>
       <span className={clsx("text-xs tabular-nums", isTurn ? "text-smoke" : "text-parchment")}>
         {p.finished ? "Board cleared" : view.phase === "reveal" ? (p.revealDone ? "Done" : "Rearranging…") : `${left} of ${p.slots.length} to go`}

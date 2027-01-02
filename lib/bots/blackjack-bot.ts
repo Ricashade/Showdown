@@ -1,11 +1,12 @@
 /**
  * Blackjack bots. Everything here works from a `BlackjackObservation`: the bot's own hand,
- * the dealer's up card and its chips. Nobody's hole card, and not the shoe.
+ * the dealer's up card, its chips, and a count of the cards everyone has seen. Nobody's hole
+ * card, and not the shoe.
  */
 import type { Card } from "@/types/cards";
 import type { BlackjackAction } from "@/types/blackjack";
 import type { BotDifficulty } from "@/types/game";
-import { cardValue, CHIP_VALUES, getBlackjackLegal, handValue, isPair, MIN_BET, type BlackjackLegal, type BlackjackView } from "@/lib/blackjack-engine";
+import { cardValue, CHIP_VALUES, getBlackjackLegal, handValue, hiLo, isPair, MIN_BET, type BlackjackLegal, type BlackjackView } from "@/lib/blackjack-engine";
 
 export interface BlackjackObservation {
   myId: string;
@@ -17,6 +18,8 @@ export interface BlackjackObservation {
   hand: Card[];
   /** 2–11, Ace = 11. */
   dealerUp: number;
+  /** Hi-Lo count per deck left, as a card counter would keep it: above zero, the next cards favour the players. */
+  trueCount: number;
   legal: BlackjackLegal;
 }
 
@@ -30,6 +33,9 @@ export function observeBlackjack(view: BlackjackView, botId: string): BlackjackO
     (phase === "betting" && legal.canBet && me.bet === 0) || (phase === "insurance" && legal.insuranceOffer !== null) || legal.isMyTurn;
   if (!deciding || (phase !== "betting" && phase !== "insurance" && phase !== "playing")) return null;
   const up = view.dealer.cards[0];
+  const onTable = [...view.players.flatMap((p) => p.hands.flatMap((h) => h.cards)), ...view.dealer.cards];
+  // Past the cut card the shoe is reshuffled before the next deal, so there's nothing to count.
+  const fresh = phase === "betting" && view.shoeCount <= view.cutCard;
   return {
     myId: botId,
     phase,
@@ -38,6 +44,7 @@ export function observeBlackjack(view: BlackjackView, botId: string): BlackjackO
     startingChips: view.settings.startingChips,
     hand: me.hands[view.currentHand]?.cards ?? [],
     dealerUp: up ? cardValue(up) : 0,
+    trueCount: fresh ? 0 : ((view.count ?? 0) + hiLo(onTable)) / Math.max(0.5, view.shoeCount / 52),
     legal,
   };
 }
@@ -83,6 +90,19 @@ export function basicStrategy(hand: Card[], dealerUp: number, can: { double: boo
   return "hit";
 }
 
+/** Basic strategy, bent where the count says the next card is likelier big (or small) than usual. */
+export function countedStrategy(hand: Card[], dealerUp: number, can: { double: boolean; split: boolean }, trueCount: number): BasicMove {
+  const { total, soft } = handValue(hand);
+  if (!soft && !(can.split && isPair(hand))) {
+    const standAt = total === 16 && dealerUp === 10 ? 0 : total === 16 && dealerUp === 9 ? 5 : total === 15 && dealerUp === 10 ? 4 : total === 12 && dealerUp === 3 ? 2 : total === 12 && dealerUp === 2 ? 3 : null;
+    if (standAt !== null && trueCount > standAt) return "stand";
+    if ((total === 13 && dealerUp === 2 && trueCount < -1) || (total === 12 && dealerUp === 4 && trueCount < 0)) return "hit";
+    if (can.double && total === 10 && dealerUp >= 10 && trueCount >= 4) return "double";
+    if (can.double && total === 9 && ((dealerUp === 2 && trueCount >= 1) || (dealerUp === 7 && trueCount >= 3))) return "double";
+  }
+  return basicStrategy(hand, dealerUp, can);
+}
+
 /** The rule of thumb: hit 11 or less, stand on 12–16 against a 2–6, hit them against 7–A. */
 function simpleStrategy(hand: Card[], dealerUp: number, can: { double: boolean; split: boolean }): BasicMove {
   if (can.split && isPair(hand) && (cardValue(hand[0]) === 11 || cardValue(hand[0]) === 8)) return "split";
@@ -104,8 +124,10 @@ function chooseBet(obs: BlackjackObservation, difficulty: BotDifficulty, rng: ()
   } else if (difficulty === "medium") {
     bet = obs.lastBet || Math.max(MIN_BET, roundTo(obs.startingChips * 0.025, 5));
   } else {
-    // A steady slice of what's left, so a bad run doesn't wipe it out.
-    bet = Math.max(MIN_BET, roundTo(chips * 0.04, 5));
+    // Small while the shoe is against it, then big when the count turns, and it isn't shy about it.
+    const edge = Math.floor(obs.trueCount);
+    const share = edge <= 0 ? 0.01 : Math.min(0.12, 0.03 * edge);
+    bet = roundTo(chips * share * (0.85 + rng() * 0.3), 5);
   }
   return Math.max(MIN_BET, Math.min(chips, bet));
 }
@@ -113,12 +135,12 @@ function chooseBet(obs: BlackjackObservation, difficulty: BotDifficulty, rng: ()
 export function getBlackjackBotAction(obs: BlackjackObservation, difficulty: BotDifficulty, rng: () => number = Math.random): BlackjackAction | null {
   const playerId = obs.myId;
   if (obs.phase === "betting") return { type: "PLACE_BET", playerId, amount: chooseBet(obs, difficulty, rng) };
-  // Insurance is a losing bet; only an easy bot is tempted.
-  if (obs.phase === "insurance") return { type: "INSURANCE", playerId, take: difficulty === "easy" && rng() < 0.4 };
+  // Insurance is a losing bet: Easy is tempted anyway, and Hard only when the shoe is full of tens.
+  if (obs.phase === "insurance") return { type: "INSURANCE", playerId, take: difficulty === "easy" ? rng() < 0.4 : difficulty === "hard" && obs.trueCount >= 3 };
 
   const can = { double: obs.legal.canDouble, split: obs.legal.canSplit };
   let move: BasicMove;
-  if (difficulty === "hard") move = basicStrategy(obs.hand, obs.dealerUp, can);
+  if (difficulty === "hard") move = countedStrategy(obs.hand, obs.dealerUp, can, obs.trueCount);
   else if (difficulty === "medium") move = simpleStrategy(obs.hand, obs.dealerUp, can);
   else {
     // Easy plays by feel: hit until it's scared of busting, sometimes a card early or late.

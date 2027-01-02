@@ -69,17 +69,17 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
   };
 
   return (
-    <div className={onExit ? "" : "mx-auto max-w-5xl px-4 pt-24 pb-16 sm:px-8"}>
+    <div className={onExit ? "" : "mx-auto max-w-5xl px-4 pt-18 pb-10 sm:px-8 md:pt-24 md:pb-16"}>
       <p className="text-base text-ash">
         Step {step + 1} of {STEP_COUNT}
       </p>
       <div aria-live="polite">
-        <h1 className="mt-1 font-display text-5xl font-extrabold text-bone">{captions[step].title}</h1>
-        <p className="mt-2 min-h-14 max-w-2xl text-lg text-parchment">{captions[step].body}</p>
+        <h1 className="mt-1 font-display text-3xl font-extrabold md:text-5xl text-bone">{captions[step].title}</h1>
+        <p className="mt-1 min-h-24 max-w-2xl text-base max-md:leading-snug text-parchment md:mt-2 md:min-h-14 md:text-lg">{captions[step].body}</p>
       </div>
 
       {/* The table */}
-      <div className="felt relative mt-8 grid gap-6 rounded-[3rem] px-6 py-8 sm:grid-cols-3 sm:px-10 sm:py-10">
+      <div className="felt relative mx-1 mt-5 grid grid-cols-3 gap-x-1 gap-y-4 rounded-[2rem] px-3 py-5 md:mx-0 md:mt-8 md:gap-6 md:rounded-[3rem] md:px-10 md:py-10">
         {PLAYERS.map((p) => {
           const showFace = p.id === "you" || flipped;
           const isBidder = currentBid?.by === p.name;
@@ -91,7 +91,7 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
                     key={c.id}
                     card={c}
                     faceUp={showFace}
-                    size="md"
+                    size="mid"
                     highlight={flipped && used.has(c.id) ? (evaluation.exists ? "match" : "partial") : null}
                     dimmed={flipped && !used.has(c.id)}
                     dealDelay={i * 0.08}
@@ -100,7 +100,7 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
               </div>
               <div
                 className={clsx(
-                  "flex flex-col items-center rounded-2xl px-4 py-1.5",
+                  "flex flex-col items-center rounded-2xl px-2 py-1 text-center md:px-4 md:py-1.5",
                   isBidder ? "bg-leather-lit ring-2 ring-brass-lit" : "bg-leather",
                 )}
               >
@@ -113,7 +113,7 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
           );
         })}
 
-        <div className="flex flex-col items-center gap-1 sm:col-span-3">
+        <div className="flex flex-col items-center col-span-3 gap-1">
           <ul aria-label="Table cards" className="flex gap-1.5">
             {TABLE.map((c, i) => (
               <li key={c.id}>
@@ -130,11 +130,11 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
           <span className="text-sm text-bone">Table cards</span>
         </div>
 
-        <div className="flex min-h-24 flex-col items-center justify-center text-center sm:col-span-3">
+        <div className="flex min-h-24 flex-col items-center justify-center col-span-3 text-center">
           <AnimatePresence mode="wait" initial={false}>
             {currentBid ? (
               <motion.div key={currentBid.by} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <p className="font-display text-5xl leading-none font-extrabold text-bone">{bidLabel(currentBid.bid)}</p>
+                <p className="font-display text-4xl leading-none font-extrabold text-bone md:text-5xl">{bidLabel(currentBid.bid)}</p>
                 <p className="mt-1 text-base text-bone">bid by {currentBid.by}</p>
               </motion.div>
             ) : (
@@ -147,7 +147,7 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
       </div>
 
       {/* Controls */}
-      <div className="mt-8 flex flex-wrap items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-4 md:mt-8">
         {step < 2 && (
           <button
             ref={primaryRef}
@@ -162,11 +162,11 @@ export function QuickDemo({ onExit }: { onExit?: () => void } = {}) {
             <button
               ref={primaryRef}
               onClick={() => setStep(3)}
-              className="poker-chip relative grid size-32 place-items-center rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition hover:-translate-y-0.5"
+              className="poker-chip relative grid size-24 shrink-0 place-items-center md:size-32 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition hover:-translate-y-0.5"
             >
-              <span className="relative font-display text-3xl leading-none font-extrabold text-bone">Call BS</span>
+              <span className="relative font-display text-2xl leading-none font-extrabold text-bone md:text-3xl">Call BS</span>
             </button>
-            <p className="max-w-xs text-base text-parchment">
+            <p className="max-w-xs text-base text-parchment max-md:min-w-0 max-md:flex-1">
               In a real game you could also raise. Here, try calling it.
             </p>
           </>

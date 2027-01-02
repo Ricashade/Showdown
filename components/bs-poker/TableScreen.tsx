@@ -129,7 +129,7 @@ export function TableScreen({
 
   return (
     <DealProvider value={deal}>
-      <div className="min-h-screen pb-16 md:pb-5">
+      <div className="min-h-screen pb-28 md:pb-5">
         {/* Everything behind an open dialog is inert, so focus can't wander under it. */}
         <div inert={dialogOpen}>
           <ScreenHeader title="BS Poker" exit={exit} extra={headerExtra} />
@@ -149,11 +149,11 @@ export function TableScreen({
                 onStart={onStartGame}
               />
             ) : (
-              <main className="mx-auto max-w-6xl space-y-6 pt-3 sm:px-4">
+              <main className="mx-auto max-w-6xl space-y-5 pt-3 sm:px-4 md:space-y-6">
                 <GameTable view={view} highlights={highlights} connectedIds={connectedIds} />
 
                 {view.phase === "bidding" && seated && (
-                  <div className="mx-4 rounded-[2rem] bg-smoke-raised p-5 ring-1 ring-leather-lit sm:px-6">
+                  <div className="mx-3 rounded-3xl bg-smoke-raised p-4 ring-1 ring-leather-lit md:mx-4 md:rounded-[2rem] md:p-5 md:px-6">
                     {/* Off your turn (or while dealing) the same controls stay, greyed out, so the panel doesn't come and go. */}
                     {legal.isMyTurn && !dealing ? (
                       <BidBuilder
@@ -167,7 +167,7 @@ export function TableScreen({
                         onCallBS={() => onAction({ type: "CALL_BS", playerId: seated.id })}
                       />
                     ) : (
-                      <div className="opacity-40" inert>
+                      <div className="waiting" inert>
                         <BidBuilder
                           key={`waiting-${view.bidHistory.length}`}
                           legalBids={preview.legalBids}

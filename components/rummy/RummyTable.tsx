@@ -10,22 +10,11 @@ import { findMelds, layOffShape, validateMeld } from "@/lib/rummy-melds";
 import { cardLabel, SUITS } from "@/lib/cards";
 import { DIFFICULTY_LABEL } from "@/lib/bot-ai";
 import { cardName, PlayingCard } from "@/components/ui/PlayingCard";
+import { phoneHand, useWide } from "@/components/table/phone";
 
 /** Shared-layout id: a card moving from your hand to a meld or the discard pile glides across. */
 const cardKey = (c: Card) => `rummy-${c.id}`;
 const chips = (n: number) => n.toLocaleString("en-US");
-
-function useWide() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
 
 export type SortMode = "rank" | "suit";
 
@@ -72,10 +61,10 @@ export function RummyTable({ view, focusId, legal, actingId, onAction, connected
     // On wider screens the felt takes the height the window leaves, and its rows spread evenly in it.
     <section
       aria-label="Table"
-      className="felt felt-line relative mx-4 rounded-[2.5rem] px-4 py-6 sm:px-8 sm:py-8 md:flex md:h-[calc(100dvh-11rem)] md:min-h-fit md:flex-col md:justify-between"
+      className="felt felt-line relative mx-5 rounded-[2rem] px-2 py-3 max-md:isolate md:mx-4 md:rounded-[2.5rem] md:px-8 md:py-8 md:flex md:h-[calc(100dvh-11rem)] md:min-h-fit md:flex-col md:justify-between"
     >
       {others.length > 0 && (
-        <ul className="flex flex-wrap items-start justify-center gap-x-8 gap-y-4">
+        <ul className="flex flex-wrap items-start justify-center gap-x-1.5 gap-y-2 md:gap-x-8 md:gap-y-4">
           {others.map((p) => (
             <li key={p.id}>
               <Opponent player={p} view={view} disconnected={!!connectedIds && !connectedIds.has(p.id)} />
@@ -84,15 +73,15 @@ export function RummyTable({ view, focusId, legal, actingId, onAction, connected
         </ul>
       )}
 
-      <div className="mt-6 flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+      <div className="mt-3 flex flex-col items-center gap-3 md:mt-6 md:gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
         <Piles view={view} legal={canAct ? legal : null} actingId={actingId} onAction={onAction} />
         <Melds view={view} targets={layOffTargets} onLayOff={(meldId) => onAction({ type: "LAY_OFF", playerId: actingId!, cardIds: selected, meldId })} />
       </div>
 
       {focus?.hand && (
-        <div className="mt-8 flex flex-col items-center gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <div role="radiogroup" aria-label="Sort your hand" className="flex gap-1 rounded-full bg-black/30 p-1">
+        <div className="mt-3 flex flex-col items-center gap-2 max-md:sticky max-md:bottom-32 max-md:z-10 md:mt-8 md:gap-3">
+          <div className="phone-bar flex flex-wrap items-center justify-center gap-x-2 gap-y-1 md:gap-2">
+            <div role="radiogroup" aria-label="Sort your hand" className="flex gap-1 rounded-full bg-black/30 p-0.5 max-md:mr-auto md:p-1">
               {(["rank", "suit"] as const).map((m) => (
                 <button
                   key={m}
@@ -101,24 +90,28 @@ export function RummyTable({ view, focusId, legal, actingId, onAction, connected
                   onClick={() => setSort(m)}
                   className={clsx("min-h-9 rounded-full px-3.5 text-sm font-bold transition", sort === m ? "bg-bone text-smoke" : "text-bone hover:bg-black/20")}
                 >
-                  {m === "rank" ? "Sort by rank (A–K)" : "Sort by suit (♠ ♥ ♦ ♣)"}
+                  <span className="md:hidden">{m === "rank" ? "Rank" : "Suit"}</span>
+                  <span className="max-md:hidden">{m === "rank" ? "Sort by rank (A–K)" : "Sort by suit (♠ ♥ ♦ ♣)"}</span>
                 </button>
               ))}
             </div>
+            {/* On a phone your score is here, and the buttons get a line of their own. */}
+            <span className="text-sm text-bone tabular-nums md:hidden">{chips(focus.score)} pts</span>
+            <span aria-hidden className="basis-full md:hidden" />
             {/* Kept through others' turns, greyed out, so the row doesn't change. */}
             {view.phase === "playing" && (
               <>
                 <button
                   onClick={() => onAction({ type: "MELD", playerId: actingId!, cardIds: selected })}
                   disabled={!playing || !meldable}
-                  className="min-h-11 rounded-full bg-brass px-6 font-display text-xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-35"
+                  className="min-h-11 rounded-full bg-brass px-3 font-display text-xl font-bold text-smoke transition hover:bg-brass-lit disabled:opacity-35 max-md:flex-1 md:px-6"
                 >
                   Meld {picked.length >= 3 ? picked.length : ""} cards
                 </button>
                 <button
                   onClick={() => onAction({ type: "DISCARD", playerId: actingId!, cardId: selected[0] })}
                   disabled={!playing || !canDiscard}
-                  className="min-h-11 rounded-full border-2 border-bone/60 px-5 font-display text-xl font-bold text-bone transition hover:border-bone disabled:opacity-35"
+                  className="min-h-11 rounded-full border-2 border-bone/60 px-3 font-display text-xl font-bold text-bone transition hover:border-bone disabled:opacity-35 max-md:flex-1 md:px-5"
                 >
                   Discard{picked.length === 1 ? ` ${cardLabel(picked[0])}` : ""}
                 </button>
@@ -126,7 +119,9 @@ export function RummyTable({ view, focusId, legal, actingId, onAction, connected
             )}
           </div>
           <Hand hand={hand} wide={wide} selected={selected} ready={ready} mustPlayId={legal.mustPlayId} selectable={playing} onToggle={toggle} />
-          <Nameplate player={focus} view={view} you={focus.id === view.viewerId} disconnected={!!connectedIds && !connectedIds.has(focus.id)} />
+          <div className={clsx(focus.id === view.viewerId && "max-md:hidden")}>
+            <Nameplate player={focus} view={view} big you={focus.id === view.viewerId} disconnected={!!connectedIds && !connectedIds.has(focus.id)} />
+          </div>
         </div>
       )}
     </section>
@@ -152,13 +147,14 @@ function Hand({
 }) {
   // Overlap more as the hand grows, so it stays on one line.
   const size = wide ? "lg" : "md";
-  const step = wide ? (hand.length > 14 ? -46 : -36) : hand.length > 10 ? -34 : -26;
+  const phone = phoneHand(hand.length);
+  const step = wide ? (hand.length > 14 ? -46 : -36) : phone.step;
   return (
-    <ul aria-label="Your hand" className="flex max-w-full flex-wrap justify-center pt-5 pl-10">
+    <ul aria-label="Your hand" className="flex max-w-full flex-wrap justify-center pt-3 max-md:pb-7 md:pt-5 md:pl-10" style={wide ? undefined : { paddingLeft: -phone.step, maxWidth: phone.maxWidth }}>
       {hand.map((c) => {
         const on = selected.includes(c.id);
         return (
-          <li key={c.id} style={{ marginLeft: step }} className="relative">
+          <li key={c.id} style={{ marginLeft: step }} className="relative max-md:-mb-7">
             <motion.button
               layoutId={cardKey(c)}
               onClick={() => onToggle(c.id)}
@@ -171,7 +167,7 @@ function Hand({
             >
               <PlayingCard card={c} size={size} entrance={false} />
             </motion.button>
-            {ready.has(c.id) && <span aria-hidden className="absolute -bottom-2 left-1/2 h-1.5 w-6 -translate-x-1/2 rounded-full bg-brass-lit" />}
+            {ready.has(c.id) && <span aria-hidden className="absolute h-1.5 w-5 rounded-full bg-brass-lit max-md:-top-2.5 max-md:left-1 md:-bottom-2 md:left-1/2 md:w-6 md:-translate-x-1/2" />}
           </li>
         );
       })}
@@ -252,11 +248,11 @@ function Piles({ view, legal, actingId, onAction }: { view: RummyView; legal: Ru
 /** Everyone's sets and runs. A meld your selected cards fit lights up. */
 function Melds({ view, targets, onLayOff }: { view: RummyView; targets: string[]; onLayOff: (meldId: string) => void }) {
   if (view.melds.length === 0) {
-    return <div className="grid min-h-24 min-w-64 flex-1 place-items-center rounded-3xl border border-dashed border-bone/25 px-6 text-sm text-bone md:h-38">Melds</div>;
+    return <div className="grid min-h-14 min-w-64 flex-1 place-items-center rounded-3xl border border-dashed border-bone/25 px-6 text-sm text-bone md:h-38">Melds</div>;
   }
   // Room for about two rows of melds; past that the area scrolls, so the table never grows.
   return (
-    <ul aria-label="Melds on the table" className="flex min-w-0 flex-1 flex-wrap content-start justify-center gap-x-5 gap-y-4 pt-3 lg:justify-start md:h-38 md:overflow-y-auto">
+    <ul aria-label="Melds on the table" className="flex min-w-0 flex-1 flex-wrap content-start justify-center gap-x-2 gap-y-2 pt-1 md:gap-x-5 md:gap-y-4 md:pt-3 lg:justify-start md:h-38 md:overflow-y-auto">
       {view.melds.map((m: Meld) => {
         const target = targets.includes(m.id);
         return (
@@ -265,7 +261,7 @@ function Melds({ view, targets, onLayOff }: { view: RummyView; targets: string[]
               onClick={() => onLayOff(m.id)}
               disabled={!target}
               aria-label={`${m.kind === "set" ? "Set" : "Run"}: ${m.cards.map(cardLabel).join(" ")}${target ? ". Lay off here" : ""}`}
-              className={clsx("relative flex rounded-xl p-1.5 pl-6 transition", target ? "bg-black/25 ring-3 ring-brass-lit hover:-translate-y-0.5" : "bg-black/15")}
+              className={clsx("relative flex rounded-xl p-1 pl-6 transition md:p-1.5 md:pl-6", target ? "bg-black/25 ring-3 ring-brass-lit hover:-translate-y-0.5" : "bg-black/15")}
             >
               {m.cards.map((c) => (
                 <motion.span key={c.id} layoutId={cardKey(c)} className="-ml-5 block">
@@ -286,11 +282,11 @@ function Melds({ view, targets, onLayOff }: { view: RummyView; targets: string[]
 function Opponent({ player: p, view, disconnected }: { player: RummyPublicPlayer; view: RummyView; disconnected: boolean }) {
   const shown = Math.min(p.handCount, 10);
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex h-14 items-end pl-6" aria-hidden>
+    <div className="flex flex-col items-center gap-1 md:gap-2">
+      <div className="flex h-10 items-end pl-5 md:h-14 md:pl-6" aria-hidden>
         {Array.from({ length: shown }, (_, i) => (
-          <div key={i} className="-ml-6">
-            <PlayingCard card={null} faceUp={false} size="sm" entrance={false} />
+          <div key={i} className="-ml-5 md:-ml-6">
+            <PlayingCard card={null} faceUp={false} size="seat" entrance={false} />
           </div>
         ))}
       </div>
@@ -299,18 +295,19 @@ function Opponent({ player: p, view, disconnected }: { player: RummyPublicPlayer
   );
 }
 
-function Nameplate({ player: p, view, you, disconnected }: { player: RummyPublicPlayer; view: RummyView; you: boolean; disconnected: boolean }) {
+function Nameplate({ player: p, view, big, you, disconnected }: { player: RummyPublicPlayer; view: RummyView; big?: boolean; you: boolean; disconnected: boolean }) {
   const isTurn = view.phase === "playing" && view.currentTurnId === p.id;
   return (
     // Whose turn it is shows on the seat itself: its name box turns brass.
-    <div className={clsx("flex min-w-28 flex-col items-center rounded-2xl px-3 py-1.5", isTurn ? "bg-brass ring-2 ring-brass-lit" : "bg-leather")}>
-      <div className="flex max-w-40 items-baseline gap-1.5">
-        <span data-seat-of={p.id} className={clsx("truncate text-base font-bold", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
+    <div className={clsx("flex flex-col items-center md:min-w-28 md:rounded-2xl md:px-3 md:py-1.5", big ? "min-w-28 rounded-2xl px-3 py-1" : "w-24 rounded-xl px-1 py-0.5 md:w-auto", isTurn ? "bg-brass ring-2 ring-brass-lit" : "bg-leather")}>
+      <div className="flex max-w-full items-baseline gap-1.5 md:max-w-40">
+        <span data-seat-of={p.id} className={clsx("truncate font-bold md:text-base", big ? "text-base" : "text-xs", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
         {you && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>you</span>}
-        {p.isBot && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
+        {p.isBot && <span className={clsx("text-xs max-md:hidden", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
       </div>
       <span className={clsx("text-xs tabular-nums", isTurn ? "text-smoke" : "text-parchment")}>
-        {chips(p.score)} pts · {p.handCount} {p.handCount === 1 ? "card" : "cards"}
+        {chips(p.score)} pts · {p.handCount}
+        <span className={clsx(!big && "max-md:hidden")}> {p.handCount === 1 ? "card" : "cards"}</span>
       </span>
       {disconnected && <span className="text-xs text-parchment">Reconnecting…</span>}
     </div>

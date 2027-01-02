@@ -70,6 +70,11 @@ export interface BlackjackState {
   shoe: Card[];
   /** When the shoe gets this small, it's reshuffled before the next deal. */
   cutCard: number;
+  /**
+   * Hi-Lo count of every card turned face up since the shuffle, this round's aside. Public: anyone
+   * could keep it by watching. Missing in rooms saved before it existed.
+   */
+  count?: number;
   /** cards[1] is the hole card: SECRET until `holeRevealed`. */
   dealer: { cards: Card[]; holeRevealed: boolean };
   roundNumber: number;

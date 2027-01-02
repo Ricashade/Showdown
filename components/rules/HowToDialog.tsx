@@ -42,11 +42,11 @@ export function HowToDialog({ title, guide, demo, initialTab = "guide", demoLabe
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[2rem] bg-smoke-raised shadow-2xl ring-1 ring-leather-lit"
       >
-        <div className="flex flex-wrap items-center gap-3 border-b border-leather-lit px-5 py-4 sm:px-8">
+        <div className="flex flex-wrap items-center gap-3 border-b border-leather-lit px-4 py-3 sm:px-8 sm:py-4">
           <h2 id="howto-title" className="mr-auto font-display text-3xl font-extrabold text-bone sm:text-4xl">
             {title}
           </h2>
-          <div role="tablist" aria-label="How to play" className="flex gap-1 rounded-full bg-smoke p-1 ring-1 ring-leather-lit">
+          <div role="tablist" aria-label="How to play" className="flex gap-1 rounded-full bg-smoke p-1 ring-1 ring-leather-lit max-sm:order-last">
             {(["guide", "demo"] as const).map((t) => (
               <button
                 key={t}
@@ -64,7 +64,7 @@ export function HowToDialog({ title, guide, demo, initialTab = "guide", demoLabe
           </button>
         </div>
 
-        <div role="tabpanel" className="overflow-y-auto px-5 py-6 sm:px-8">
+        <div role="tabpanel" className="overflow-y-auto px-3 py-4 sm:px-8 sm:py-6">
           {tab === "guide" ? guide(() => setTab("demo")) : demo(() => setTab("guide"))}
         </div>
       </div>
@@ -75,7 +75,7 @@ export function HowToDialog({ title, guide, demo, initialTab = "guide", demoLabe
 /** A titled block of the guide. */
 export function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={clsx("rounded-3xl bg-smoke/70 p-5 ring-1 ring-leather-lit", className)}>
+    <section className={clsx("min-w-0 rounded-3xl bg-smoke/70 p-4 ring-1 ring-leather-lit sm:p-5", className)}>
       <h3 className="font-display text-2xl font-bold text-bone">{title}</h3>
       <div className="mt-3">{children}</div>
     </section>

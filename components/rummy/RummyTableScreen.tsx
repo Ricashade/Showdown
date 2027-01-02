@@ -81,7 +81,7 @@ export function RummyTableScreen({ view, actingId, isHost, onAction, onStartGame
   const showWinner = view.phase === "game_over" && !showResult;
 
   return (
-    <div className="min-h-screen pb-16 md:pb-5">
+    <div className="min-h-screen pb-36 md:pb-5">
       <div inert={showRound || showResult || showWinner}>
         <ScreenHeader title="Rummy" exit={exit} extra={headerExtra} />
         {topBar && <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-8">{topBar}</div>}
@@ -97,8 +97,8 @@ export function RummyTableScreen({ view, actingId, isHost, onAction, onStartGame
               onStart={onStartGame}
             />
           ) : (
-            <main className="mx-auto max-w-6xl space-y-7 pt-6 sm:px-4">
-              <p className="min-h-8 text-center font-display text-2xl font-bold text-bone">{prompt}</p>
+            <main className="mx-auto max-w-6xl space-y-4 sm:px-4 md:space-y-7 md:pt-6">
+              <p className="min-h-6 px-3 text-center font-display text-base font-bold text-bone md:min-h-8 md:text-2xl">{prompt}</p>
               <LayoutGroup>
                 <RummyTable view={view} focusId={focusId} legal={humanTurn ? legal : { ...legal, isMyTurn: false, mustDraw: false, canPlay: false }} actingId={actingId} onAction={onAction} connectedIds={connectedIds} />
               </LayoutGroup>
@@ -139,8 +139,8 @@ function RoundOver({ view, action, waitingText }: { view: RummyView; action: { l
   const rows = [...view.players].sort((a, b) => b.score - a.score);
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="round-title" className="my-auto w-full max-w-xl rounded-[2rem] bg-smoke-raised p-6 shadow-2xl ring-1 ring-leather-lit sm:p-8">
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="round-title" className="my-auto w-full max-w-xl rounded-[2rem] bg-smoke-raised p-5 shadow-2xl ring-1 ring-leather-lit sm:p-8">
         <h2 id="round-title" className="font-display text-4xl leading-tight font-extrabold text-bone">
           {winner ? `${says(winner.name, "goes", "go")} out` : "The cards ran out"}
         </h2>
@@ -152,24 +152,24 @@ function RoundOver({ view, action, waitingText }: { view: RummyView; action: { l
               <th className="py-1.5 font-normal">Player</th>
               <th className="py-1.5 font-normal">Left in hand</th>
               <th className="py-1.5 text-right font-normal">Round</th>
-              <th className="py-1.5 text-right font-normal">Total</th>
+              <th className="py-1.5 pl-2 text-right font-normal md:pl-0">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-leather-lit border-y border-leather-lit">
             {rows.map((p) => (
               <tr key={p.id}>
-                <td className={clsx("py-2.5 pr-3", p.id === r.winnerId ? "font-bold text-bone" : "text-bone")}>{p.name}</td>
-                <td className="py-2.5 pr-3">
-                  <div className="flex pl-5">
+                <td className={clsx("py-2.5 pr-2 md:pr-3", p.id === r.winnerId ? "font-bold text-bone" : "text-bone")}>{p.name}</td>
+                <td className="py-2.5 pr-2 md:pr-3">
+                  <div className="flex pl-4 md:pl-5">
                     {r.leftover[p.id].slice(0, 8).map((c) => (
-                      <span key={c.id} className="-ml-5">
-                        <PlayingCard card={c} size="sm" entrance={false} />
+                      <span key={c.id} className="-ml-4 md:-ml-5">
+                        <PlayingCard card={c} size="seat" entrance={false} />
                       </span>
                     ))}
                   </div>
                 </td>
                 <td className={clsx("py-2.5 text-right font-display text-xl font-bold tabular-nums", r.points[p.id] > 0 ? "text-brass-lit" : "text-parchment")}>{signed(r.points[p.id])}</td>
-                <td className="py-2.5 text-right font-display text-xl font-bold text-bone tabular-nums">{p.score}</td>
+                <td className="py-2.5 pl-2 text-right font-display text-xl font-bold text-bone tabular-nums md:pl-0">{p.score}</td>
               </tr>
             ))}
           </tbody>
@@ -197,8 +197,8 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
   const standings = [...view.players].sort((a, b) => (a.id === view.winnerId ? -1 : b.id === view.winnerId ? 1 : b.score - a.score));
 
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-7 sm:p-9">
+    <motion.div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-black/80 p-4 max-md:px-3 max-md:pb-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="winner-title" className="felt my-auto w-full max-w-md rounded-[2rem] p-5 sm:p-9">
         <h2 id="winner-title" className="font-display text-6xl leading-none font-extrabold text-bone">
           {winner ? says(winner.name, "wins", "win") : "Game over"}
         </h2>
@@ -218,11 +218,11 @@ function GameOver({ view, actions, canPlayAgain, hostName, onPlayAgain }: { view
             {!canPlayAgain && <p className="mt-6 text-base text-bone">Waiting for {hostName} to start a new game.</p>}
             <div className="mt-7 flex flex-wrap gap-3">
               {canPlayAgain && (
-                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
+                <button ref={againRef} onClick={onPlayAgain} className="min-h-12 flex-1 rounded-full bg-brass px-4 whitespace-nowrap sm:px-6 font-display text-2xl font-bold text-smoke transition hover:bg-brass-lit">
                   Play again
                 </button>
               )}
-              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-6 text-base font-bold text-bone hover:border-bone">
+              <RoomLink ref={menuRef} href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-bone/40 px-4 whitespace-nowrap sm:px-6 text-base font-bold text-bone hover:border-bone">
                 Main menu
               </RoomLink>
             </div>

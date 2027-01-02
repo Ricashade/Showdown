@@ -16,8 +16,8 @@ export interface LobbyOptions {
   canRemove: (playerId: string) => boolean;
   onRemove: (playerId: string) => void;
   onRename: (playerId: string, name: string) => void;
-  /** Host only: seat a bot. */
-  onAddBot?: (difficulty: BotDifficulty) => void;
+  /** Host only: seat a bot, at a level in games that have them. */
+  onAddBot?: (difficulty?: BotDifficulty) => void;
   /** Shared rooms: matches each player has won tonight, across games. */
   crowns?: Record<string, number>;
   /** Shared rooms: people in the room this game has no seat for. */
@@ -57,18 +57,21 @@ interface SeatsPanelProps {
   connectedIds?: Set<string>;
   minPlayers: number;
   maxPlayers: number;
+  /** Games luck decides: one kind of bot, with no levels to pick from. */
+  oneBot?: boolean;
   onStart: () => void;
 }
 
 /** The lobby's seat list on felt: room code, seats in turn order, and the start button. */
-export function SeatsPanel({ players, viewerId, hostId, isHost, options, connectedIds, minPlayers, maxPlayers, onStart }: SeatsPanelProps) {
+export function SeatsPanel({ players, viewerId, hostId, isHost, options, connectedIds, minPlayers, maxPlayers, oneBot, onStart }: SeatsPanelProps) {
   const hostName = players.find((p) => p.id === hostId)?.name ?? options.hostName ?? "The host";
   const blocked = options.tables?.blocked ?? null;
   // The host picking someone up to seat at another table.
   const [moving, setMoving] = useState<Moving | null>(null);
   const canStart = players.length >= minPlayers && !blocked;
+  const full = players.length >= Math.min(maxPlayers, options.maxSeats ?? maxPlayers);
   return (
-    <section aria-labelledby="seats-heading" className="felt self-start rounded-[2rem] p-6 sm:p-8">
+    <section aria-labelledby="seats-heading" className="felt self-start rounded-[2rem] p-5 sm:p-8">
       {options.roomCode && <RoomCode code={options.roomCode} lock={options.lock} />}
 
       <h2 id="seats-heading" className="font-display text-4xl font-bold text-bone">
@@ -89,7 +92,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
                 <span className="min-w-0 flex-1 truncate px-1.5 text-base text-bone">
                   {p.name}
                   {viewerId === p.id && <span className="ml-1.5 text-sm text-brass-lit">you</span>}
-                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]} bot</span>}
+                  {p.isBot && <BotTag difficulty={oneBot ? undefined : (p.botDifficulty ?? "medium")} />}
                 </span>
               )}
               {!online && <span className="text-sm text-bone">Reconnecting…</span>}
@@ -121,7 +124,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
                 <span className="min-w-0 flex-1 truncate text-base text-bone">
                   {p.name}
                   {viewerId === p.id && <span className="ml-1.5 text-sm text-brass-lit">you</span>}
-                  {p.isBot && <span className="ml-1.5 text-sm text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]} bot</span>}
+                  {p.isBot && <BotTag difficulty={oneBot ? undefined : (p.botDifficulty ?? "medium")} />}
                 </span>
                 <Crowns count={options.crowns?.[p.id]} />
                 {options.tables?.onMove && (
@@ -151,16 +154,26 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
         </>
       )}
 
-      {options.onAddBot && (
-        <div role="group" aria-label="Add a bot" className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 pr-1 text-sm font-bold text-bone">
+      {options.onAddBot && oneBot && (
+        <button
+          onClick={() => options.onAddBot!()}
+          disabled={full}
+          className="mt-4 flex min-h-11 items-center gap-1.5 rounded-full border border-bone/40 px-4 text-sm font-bold text-bone transition hover:border-bone disabled:opacity-40"
+        >
+          <Bot className="size-4" aria-hidden /> Add a bot
+        </button>
+      )}
+
+      {options.onAddBot && !oneBot && (
+        <div role="group" aria-label="Add a bot" className="mt-4 grid grid-cols-3 items-center gap-2 sm:flex sm:flex-wrap">
+          <span className="col-span-3 flex items-center gap-1.5 pr-1 text-sm font-bold text-bone">
             <Bot className="size-4" aria-hidden /> Add a bot
           </span>
           {(["easy", "medium", "hard"] as const).map((d) => (
             <button
               key={d}
               onClick={() => options.onAddBot!(d)}
-              disabled={players.length >= Math.min(maxPlayers, options.maxSeats ?? maxPlayers)}
+              disabled={full}
               aria-label={`Add ${DIFFICULTY_LABEL[d].toLowerCase()} bot`}
               className="min-h-11 rounded-full border border-bone/40 px-4 text-sm font-bold text-bone transition hover:border-bone disabled:opacity-40"
             >
@@ -176,7 +189,7 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
             onClick={onStart}
             disabled={!canStart}
             aria-describedby={canStart ? undefined : "start-note"}
-            className="mt-8 min-h-14 w-full rounded-full bg-brass font-display text-2xl font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40"
+            className="mt-6 min-h-14 w-full sm:mt-8 rounded-full bg-brass font-display text-2xl font-bold text-smoke shadow-lg transition hover:bg-brass-lit disabled:opacity-40"
           >
             Start game
           </button>
@@ -192,6 +205,22 @@ export function SeatsPanel({ players, viewerId, hostId, isHost, options, connect
         </p>
       )}
     </section>
+  );
+}
+
+/** Marks a bot's seat, with its level in games that have them. */
+function BotTag({ difficulty }: { difficulty?: BotDifficulty }) {
+  return (
+    <span className="ml-1.5 text-sm text-brass-lit">
+      {difficulty ? (
+        <>
+          {DIFFICULTY_LABEL[difficulty]}
+          <span className="max-md:sr-only"> bot</span>
+        </>
+      ) : (
+        "Bot"
+      )}
+    </span>
   );
 }
 
@@ -294,7 +323,7 @@ function Tables({ tables: t, moving, onMoving }: { tables: TablesOption; moving:
           <span className="flex min-w-0 items-center gap-2">
             <ArrowLeftRight className="size-4 shrink-0 text-brass-lit" aria-hidden />
             <span className="truncate">
-              Moving <span className="font-bold">{moving.name}</span> · pick a table
+              Moving <span className="font-bold">{moving.name}</span><span className="max-md:sr-only"> · pick a table</span>
             </span>
           </span>
           <button onClick={() => onMoving(null)} className="min-h-9 shrink-0 rounded-full px-3 font-bold text-bone hover:bg-black/25">
