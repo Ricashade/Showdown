@@ -4,7 +4,6 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Card } from "@/types/cards";
 import type { WarPublicSide, WarView } from "@/lib/war-engine";
-import { DIFFICULTY_LABEL } from "@/lib/bot-ai";
 import { PlayingCard } from "@/components/ui/PlayingCard";
 import { says } from "@/lib/grammar";
 
@@ -176,7 +175,7 @@ function Deck({ side, view, disconnected }: { side: WarPublicSide; view: WarView
           {p?.name}
           {side.id === view.viewerId && <span className="ml-1 text-xs font-normal text-brass-lit">you</span>}
         </span>
-        {p?.isBot && <span className="text-xs text-brass-lit">{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]} bot</span>}
+        {p?.isBot && <span className="text-xs text-brass-lit">Bot</span>}
         <span className="text-xs text-parchment tabular-nums">
           {side.drawCount} in deck · {side.wonCount} won
         </span>

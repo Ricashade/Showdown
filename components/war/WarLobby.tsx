@@ -40,6 +40,7 @@ export function WarLobby({ view, isHost, options, connectedIds, onUpdateSettings
         connectedIds={connectedIds}
         minPlayers={WAR_MIN_PLAYERS}
         maxPlayers={WAR_MAX_PLAYERS}
+        oneBot
         onStart={onStart}
       />
 

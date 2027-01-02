@@ -33,6 +33,7 @@ export function GarbageLobby({ view, isHost, options, connectedIds, onUpdateSett
         connectedIds={connectedIds}
         minPlayers={GARBAGE_MIN_PLAYERS}
         maxPlayers={GARBAGE_MAX_PLAYERS}
+        oneBot
         onStart={onStart}
       />
 

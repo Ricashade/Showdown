@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import type { Card } from "@/types/cards";
 import type { GarbageAction } from "@/types/garbage";
 import { fitsSlot, isWildCard, slotLabel, type GarbageLegal, type GarbagePublicPlayer, type GarbageView } from "@/lib/garbage-engine";
-import { DIFFICULTY_LABEL } from "@/lib/bot-ai";
 import { cardName, PlayingCard } from "@/components/ui/PlayingCard";
 
 /** Shared-layout id: the same card moving between hand, slot and discard pile glides across. */
@@ -308,7 +307,7 @@ function Nameplate({ player: p, view, big, you, disconnected }: { player: Garbag
       <div className="flex max-w-full items-baseline gap-1.5 md:max-w-40">
         <span data-seat-of={p.id} className={clsx("truncate font-bold md:text-base", big ? "text-base" : "text-xs", isTurn ? "text-smoke" : "text-parchment")}>{p.name}</span>
         {you && <span className={clsx("text-xs", isTurn ? "text-smoke/75" : "text-brass-lit")}>you</span>}
-        {p.isBot && <span className={clsx("text-xs max-md:hidden", isTurn ? "text-smoke/75" : "text-brass-lit")}>{DIFFICULTY_LABEL[p.botDifficulty ?? "medium"]}</span>}
+        {p.isBot && <span className={clsx("text-xs max-md:hidden", isTurn ? "text-smoke/75" : "text-brass-lit")}>Bot</span>}
       </div>
       <span className={clsx("text-xs tabular-nums", isTurn ? "text-smoke" : "text-parchment")}>
         {p.finished ? "Board cleared" : view.phase === "reveal" ? (p.revealDone ? "Done" : "Rearranging…") : `${left} of ${p.slots.length} to go`}

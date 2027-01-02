@@ -1,13 +1,13 @@
 /**
- * Difficulty has to mean something: in every game Hard beats Medium and Medium beats Easy, by more
- * where skill decides and less where luck does. The deals are seeded, so these never flake; after
- * changing a bot, a failure here means the levels have drifted.
+ * Difficulty has to mean something: in every game with levels, Hard beats Medium and Medium beats
+ * Easy, by more where skill decides and less where luck does. Garbage and War are left to luck, so
+ * they have one bot and nothing to rank. The deals are seeded, so these never flake; after changing
+ * a bot, a failure here means the levels have drifted.
  */
 import { describe, expect, it } from "vitest";
 import type { BotDifficulty } from "@/types/game";
 import type { GameId } from "@/lib/games";
 import { evaluateBid } from "@/lib/bs-poker-engine";
-import type { GarbageState } from "@/types/garbage";
 import type { BsPokerAction, BsPokerState } from "@/types/bs-poker";
 import { playMatch, winShare } from "./helpers/bot-match";
 
@@ -32,7 +32,6 @@ const LADDERS: Ladder[] = [
   { game: "go-fish", name: "four players", games: 80, hard: 0.65, medium: 0.7, options: { others: ["medium", "medium"] } },
   { game: "thirteen", games: 100, hard: 0.56, medium: 0.6, options: { others: ["medium"] } },
   { game: "speed", games: 60, hard: 0.75, medium: 0.75 },
-  { game: "war", name: "tactical", games: 80, hard: 0.55, medium: 0.75, options: { settings: { mode: "tactical" } } },
 ];
 
 describe("difficulty levels", () => {
@@ -44,16 +43,6 @@ describe("difficulty levels", () => {
       expect(middle).toBeGreaterThan(medium);
     });
   }
-
-  it("garbage is nearly all luck, but the better bot still gets further", { timeout: SLOW }, () => {
-    // Cards still to clear when the match ends: steadier than who won, which one lucky round can settle.
-    const toGo = { easy: 0, medium: 0, hard: 0 };
-    for (let g = 1; g <= 30; g++) {
-      const seats: BotDifficulty[] = g % 2 ? ["hard", "easy"] : ["easy", "hard"];
-      (playMatch("garbage", seats, g).state as GarbageState).players.forEach((p, i) => (toGo[seats[i]] += p.target));
-    }
-    expect(toGo.hard).toBeLessThan(toGo.easy);
-  });
 
   it("blackjack: each level gives the house less, and Hard's counting turns the edge its way", { timeout: SLOW }, () => {
     const perChip = (d: BotDifficulty) => {

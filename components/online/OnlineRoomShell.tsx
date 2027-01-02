@@ -39,7 +39,7 @@ export interface ReadyRoom<V, A, S = unknown> {
   act: (action: A) => void;
   removePlayer: (playerId: string) => void;
   /** Host only: seat a bot. */
-  addBot: (difficulty: BotDifficulty) => void;
+  addBot: (difficulty?: BotDifficulty) => void;
   connectedIds: Set<string>;
   error: { message: string; id: number } | null;
   /** The header's way out, right for this player and phase. */
@@ -129,7 +129,7 @@ export function OnlineRoomShell<S extends RoomState & { version: number }, A ext
     status === "host-away" && `${hostName ?? "The host"} lost connection.`,
   ].filter(Boolean) as string[];
 
-  const addBot = (difficulty: BotDifficulty) => {
+  const addBot = (difficulty?: BotDifficulty) => {
     const names = hostState?.players.map((p) => (p as { name?: string }).name ?? "") ?? [];
     act(game.join(newBot(difficulty, names)));
   };
